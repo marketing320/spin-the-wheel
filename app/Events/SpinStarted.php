@@ -2,12 +2,19 @@
 
 namespace App\Events;
 
+use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
-// shortcut: Legacy queued broadcasts are ignored. Remove once the old jobs have drained.
-class SpinStarted
+/**
+ * Broadcast the instant a spin begins. Carries everything both the player and
+ * live-view screens need to render an identical animation.
+ */
+class SpinStarted implements ShouldBroadcast
 {
+    use Dispatchable;
     use InteractsWithSockets;
     use SerializesModels;
 
@@ -16,8 +23,24 @@ class SpinStarted
      */
     public function __construct(public array $payload) {}
 
+    /**
+     * @return array<int, Channel>
+     */
     public function broadcastOn(): array
     {
-        return [];
+        return [new Channel('spin-stage')];
+    }
+
+    public function broadcastAs(): string
+    {
+        return 'spin.started';
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function broadcastWith(): array
+    {
+        return $this->payload;
     }
 }

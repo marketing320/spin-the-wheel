@@ -1,9 +1,10 @@
 import Swiper from 'swiper';
-import { Navigation, Pagination } from 'swiper/modules';
+import { Autoplay, EffectCoverflow, Navigation, Pagination } from 'swiper/modules';
 import 'swiper/css';
+import 'swiper/css/effect-coverflow';
 
 /**
- * Prize slider on the public landing page. Pagination/navigation
+ * Coverflow prize slider on the public landing page. Pagination/navigation
  * are fully custom-styled (see app.css), so we intentionally skip Swiper's
  * default pagination/navigation CSS modules.
  */
@@ -14,15 +15,28 @@ function initPrizeSliders() {
         }
 
         const wrapper = container.closest('.prize-slider');
+        const slideCount = container.querySelectorAll('.swiper-slide').length;
+
         new Swiper(container, {
-            modules: [Navigation, Pagination],
+            modules: [EffectCoverflow, Navigation, Pagination, Autoplay],
+            effect: 'coverflow',
             grabCursor: true,
-            centerInsufficientSlides: true,
-            spaceBetween: 16,
-            breakpoints: {
-                640: { slidesPerView: 2 },
-                900: { slidesPerView: 3 },
+            centeredSlides: true,
+            slidesPerView: 'auto',
+            spaceBetween: 24,
+            loop: slideCount > 4,
+            coverflowEffect: {
+                rotate: 35,
+                stretch: 0,
+                depth: 160,
+                modifier: 1,
+                slideShadows: false,
             },
+            autoplay: slideCount > 1 ? {
+                delay: 2600,
+                disableOnInteraction: false,
+                pauseOnMouseEnter: true,
+            } : false,
             navigation: {
                 nextEl: wrapper?.querySelector('.prize-swiper-next'),
                 prevEl: wrapper?.querySelector('.prize-swiper-prev'),

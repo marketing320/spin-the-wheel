@@ -8,7 +8,8 @@ use App\Support\Settings;
 use Illuminate\Support\Collection;
 
 /**
- * Produces deterministic animation parameters for the player's wheel.
+ * Produces the deterministic animation parameters that BOTH the player phone
+ * and the /live-view screen replay identically.
  *
  * Wheel / pointer convention (must match resources/js/spin/spin-controller.js):
  *   - Segments are laid out clockwise starting at the top (12 o'clock).
@@ -25,8 +26,10 @@ class WheelAnimationService
      * win_percentage/weight says regardless of how many slots it has; see
      * indexOfPrize(), which picks randomly among a winner's slots.
      *
-     * Place the prizes with the fewest slots first so their slices can be
-     * spaced around the full wheel before the more frequent prizes fill it.
+     * Slots are interleaved round-robin across prizes (each prize's first
+     * slot, then each prize's second slot that has one, etc.) rather than
+     * placed consecutively, so a multi-segment prize's copies are spread
+     * around the wheel instead of clustered in one block.
      *
      * @param  Collection<int, Prize>|null  $prizes
      * @return array<int, array<string, mixed>>
@@ -35,22 +38,19 @@ class WheelAnimationService
     {
         $prizes ??= $campaign->activePrizes()->get();
 
-        $total = $prizes->sum(fn (Prize $prize) => max(1, $prize->segment_count));
-        $ordered = array_fill(0, $total, null);
+        $queues = $prizes->values()->map(fn (Prize $prize) => array_fill(0, max(1, $prize->segment_count), $prize));
+        $maxSlots = (int) ($queues->map(fn (array $q) => count($q))->max() ?? 0);
 
-        $prizes = $prizes->sortBy([['segment_count', 'asc'], ['sort_order', 'asc'], ['id', 'asc']])->values();
-        foreach ($prizes as $offset => $prize) {
-            $count = max(1, $prize->segment_count);
-            for ($slot = 0; $slot < $count; $slot++) {
-                $index = (intdiv($slot * $total, $count) + $offset) % $total;
-                while (isset($ordered[$index])) {
-                    $index = ($index + 1) % $total;
+        $ordered = collect();
+        for ($round = 0; $round < $maxSlots; $round++) {
+            foreach ($queues as $queue) {
+                if (isset($queue[$round])) {
+                    $ordered->push($queue[$round]);
                 }
-                $ordered[$index] = $prize;
             }
         }
 
-        return collect($ordered)->map(fn (Prize $prize, int $index) => [
+        return $ordered->values()->map(fn (Prize $prize, int $index) => [
             'index' => $index,
             'prize_id' => $prize->id,
             'label' => $prize->name,
@@ -89,7 +89,7 @@ class WheelAnimationService
     {
         // Authoritative spin length (ms), shared by the animation and the
         // soundtrack. Sourced from the admin-configurable default.
-        return (int) Settings::get('spin.default_duration_ms', config('spin.spin.default_duration_ms', 12000));
+        return (int) Settings::get('spin.default_duration_ms', config('spin.spin.default_duration_ms', 8000));
     }
 
     public function newSeed(): string

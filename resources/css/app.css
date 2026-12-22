@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@import './spin-event.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -105,24 +104,25 @@
         box-shadow: 2px 2px 0 0 var(--color-ink);
     }
 
-    .player-surface button:not(:disabled),
-    .player-surface a:is(.btn-primary, .btn-ghost) {
+    /* Consistent tactile press feedback across player and live-view controls. */
+    :is(.player-surface, .live-surface) button:not(:disabled),
+    :is(.player-surface, .live-surface) a:is(.btn-primary, .btn-ghost) {
         transform-origin: center;
         transition-property: transform, box-shadow, background-color, color, border-color, opacity;
         transition-duration: 150ms;
         transition-timing-function: cubic-bezier(.34, 1.56, .64, 1);
     }
 
-    .player-surface button:not(:disabled):active,
-    .player-surface a:is(.btn-primary, .btn-ghost):active {
+    :is(.player-surface, .live-surface) button:not(:disabled):active,
+    :is(.player-surface, .live-surface) a:is(.btn-primary, .btn-ghost):active {
         transform: translate(2px, 2px) scale(.98);
     }
 
-    .player-surface :is(.btn-primary, .btn-ghost):active:not(:disabled) {
+    :is(.player-surface, .live-surface) :is(.btn-primary, .btn-ghost):active:not(:disabled) {
         box-shadow: 2px 2px 0 0 var(--color-ink);
     }
 
-    .player-surface .animate-pulse-glow:active {
+    :is(.player-surface, .live-surface) .animate-pulse-glow:active {
         animation: none;
     }
 
@@ -178,9 +178,29 @@
     animation: arcade-pop 1.4s steps(8, end) infinite;
 }
 
-/* Hide controls when every prize fits in the slider. */
-.prize-slider :is(.swiper-button-lock, .swiper-pagination-lock) {
-    display: none;
+/* CTA banner entrance — played once when the banner first appears and again
+   every time its message/color swaps, so it always "throws in" on load. */
+@keyframes cta-pop-in {
+    0% { transform: scale(0.8) translateY(10px); opacity: 0; }
+    60% { transform: scale(1.06) translateY(-3px); opacity: 1; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.animate-cta-pop-in {
+    animation: cta-pop-in 380ms cubic-bezier(.34, 1.56, .64, 1) both;
+}
+
+/* Prize coverflow slider (landing page) — dim non-active slides and give
+   pagination dots the same flat pixel look as the rest of the UI. */
+.prize-swiper .swiper-slide {
+    transition: opacity 250ms ease;
+    opacity: 0.5;
+}
+
+.prize-swiper .swiper-slide-active,
+.prize-swiper .swiper-slide-prev,
+.prize-swiper .swiper-slide-next {
+    opacity: 1;
 }
 
 .prize-swiper-pagination .swiper-pagination-bullet {

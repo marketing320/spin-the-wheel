@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Livewire\Admin\Settings as AdminSettings;
+use App\Livewire\Admin\WheelDesign;
 use App\Models\Campaign;
 use App\Models\FormField;
 use App\Models\Prize;
@@ -34,22 +35,13 @@ class AdminPagesTest extends TestCase
         $this->actingAs($this->admin(), 'web');
 
         $routes = [
-            'admin.dashboard', 'admin.campaigns', 'admin.prizes',
-            'admin.play-rules', 'admin.forms', 'admin.geofence',
-            'admin.spins', 'admin.players', 'admin.settings',
+            'admin.dashboard', 'admin.campaigns', 'admin.prizes', 'admin.wheel',
+            'admin.play-rules', 'admin.forms', 'admin.geofence', 'admin.live-view',
+            'admin.spins', 'admin.players', 'admin.settings', 'admin.redeem',
         ];
 
         foreach ($routes as $name) {
             $this->get(route($name))->assertOk();
-        }
-    }
-
-    public function test_removed_admin_sections_are_unavailable(): void
-    {
-        $this->actingAs($this->admin(), 'web');
-
-        foreach (['redeem', 'vouchers', 'vouchers/export', 'wheel', 'front-view'] as $path) {
-            $this->get('/admin/'.$path)->assertNotFound();
         }
     }
 
@@ -100,13 +92,13 @@ class AdminPagesTest extends TestCase
         $staff = User::factory()->create(['is_admin' => false, 'is_staff' => true]);
         $this->actingAs($staff, 'web');
 
-        foreach (['admin.dashboard', 'admin.spins'] as $name) {
+        foreach (['admin.dashboard', 'admin.spins', 'admin.redeem'] as $name) {
             $this->get(route($name))->assertOk();
         }
 
         foreach ([
-            'admin.campaigns', 'admin.prizes', 'admin.play-rules',
-            'admin.forms', 'admin.geofence', 'admin.players', 'admin.settings',
+            'admin.campaigns', 'admin.prizes', 'admin.wheel', 'admin.play-rules',
+            'admin.forms', 'admin.geofence', 'admin.live-view', 'admin.players', 'admin.settings',
         ] as $name) {
             $this->get(route($name))->assertForbidden();
         }
@@ -116,7 +108,7 @@ class AdminPagesTest extends TestCase
     {
         $this->actingAs(User::factory()->create(['is_admin' => false, 'is_staff' => false]), 'web');
 
-        $this->get(route('admin.spins'))->assertForbidden();
+        $this->get(route('admin.redeem'))->assertForbidden();
     }
 
     public function test_spins_csv_export_downloads(): void
@@ -144,7 +136,7 @@ class AdminPagesTest extends TestCase
         $this->assertSame(60, (int) \App\Support\Settings::get('celebration.image_size'));
     }
 
-    public function test_players_xlsx_export_downloads_selected_and_all(): void
+    public function test_players_csv_export_downloads_selected_and_all(): void
     {
         $this->actingAs($this->admin(), 'web');
 
@@ -153,17 +145,23 @@ class AdminPagesTest extends TestCase
         // Export all matching.
         $this->get(route('admin.players.export', ['all' => 1]))
             ->assertOk()
-            ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            ->assertHeader('content-type', 'text/csv; charset=UTF-8');
 
         // Export a specific selection.
         $this->get(route('admin.players.export', ['ids' => $players->take(2)->pluck('id')->implode(',')]))
             ->assertOk()
-            ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-
-        // CSV format on request.
-        $this->get(route('admin.players.export', ['all' => 1, 'format' => 'csv']))
-            ->assertOk()
             ->assertHeader('content-type', 'text/csv; charset=UTF-8');
+    }
+
+    public function test_wheel_design_duration_is_fixed_at_eight_seconds(): void
+    {
+        $this->actingAs($this->admin(), 'web');
+
+        Livewire::test(WheelDesign::class)
+            ->assertSet('animation_duration_ms', 8000)
+            ->set('animation_duration_ms', 11000)
+            ->call('save')
+            ->assertHasErrors(['animation_duration_ms']);
     }
 
     public function test_prize_can_be_marked_as_voucher_with_expiry_override(): void
@@ -217,12 +215,12 @@ class AdminPagesTest extends TestCase
         Livewire::test(\App\Livewire\Admin\Prizes::class)
             ->call('create')
             ->set('name', 'Small Gift')
-            ->set('segment_count', 15)
+            ->set('segment_count', 3)
             ->call('save')
             ->assertHasNoErrors();
 
         $prize = Prize::where('name', 'Small Gift')->first();
-        $this->assertSame(15, $prize->segment_count);
+        $this->assertSame(3, $prize->segment_count);
     }
 
     public function test_segment_count_must_be_at_least_one(): void
@@ -414,7 +412,7 @@ class AdminPagesTest extends TestCase
 
         // A valid value within range saves and persists.
         Livewire::test(AdminSettings::class)
-            ->assertSet('spin_default_duration_ms', 12000)
+            ->assertSet('spin_default_duration_ms', 8000)
             ->set('spin_default_duration_ms', 11000)
             ->call('save')
             ->assertHasNoErrors(['spin_default_duration_ms']);

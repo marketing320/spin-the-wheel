@@ -146,7 +146,8 @@ class Voucher extends Model
     |--------------------------------------------------------------------------
     | Status scopes
     |--------------------------------------------------------------------------
-    | Status filters and rotation eligibility. `redeemed_at` wins over the `status` column
+    | Single source of truth for the /admin/vouchers tabs, counts, CSV export,
+    | and rotation eligibility. `redeemed_at` wins over the `status` column
     | throughout, and the four scopes are mutually exclusive.
     */
 
