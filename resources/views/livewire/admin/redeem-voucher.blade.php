@@ -2,7 +2,7 @@
     <x-admin.page-header title="Redeem Voucher" subtitle="Scan or enter a customer's voucher code to review and redeem it." />
 
     @if ($error)
-        <div role="alert" class="mb-4 rounded-xl border-2 border-rose-700 bg-rose-50 px-4 py-3 text-base font-bold text-rose-800">
+        <div role="alert" class="mb-4 rounded-xl border-2 border-danger-line bg-danger-soft px-4 py-3 text-base font-bold text-danger">
             {{ $error }}
         </div>
     @endif
@@ -28,11 +28,11 @@
                  above and scanning "types" the code + Enter, submitting the
                  form automatically. The camera scanner below is an alternative
                  for staff without a dedicated scanner. --}}
-            <div class="mt-4 border-t-2 border-slate-100 pt-4" wire:ignore>
+            <div class="mt-4 border-t-2 border-line pt-4" wire:ignore>
                 <button type="button" id="redeem-scanner-toggle" class="btn-ghost text-sm">
                     <i data-lucide="camera" class="h-4 w-4"></i> Scan with camera
                 </button>
-                <div id="redeem-scanner-region" class="hidden mt-3 max-w-sm overflow-hidden rounded-xl border-2 border-slate-900"></div>
+                <div id="redeem-scanner-region" class="hidden mt-3 max-w-sm overflow-hidden rounded-xl border-2 border-gold-500"></div>
             </div>
         </div>
     @else
@@ -53,49 +53,49 @@
              }"
              x-init="tick(); intervalId = setInterval(() => tick(), 1000)">
             <div class="flex items-center gap-4">
-                <div class="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl border-2 border-slate-900 bg-slate-50">
+                <div class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-gold-500 bg-raised">
                     @if ($pending['prize_image'])
-                        <img src="{{ $pending['prize_image'] }}" alt="" class="h-full w-full object-cover">
+                        <img src="{{ $pending['prize_image'] }}" alt="" class="h-full w-full object-contain p-1">
                     @else
-                        <i data-lucide="gift" class="h-8 w-8 text-slate-600"></i>
+                        <i data-lucide="gift" class="h-8 w-8 text-muted"></i>
                     @endif
                 </div>
                 <div class="min-w-0 flex-1">
-                    <div class="font-display text-base font-bold leading-relaxed text-slate-900">{{ $pending['prize_name'] ?? 'Prize' }}</div>
-                    <div class="mt-1 font-mono text-lg font-bold tracking-wider text-brand-700">{{ $pending['code'] }}</div>
+                    <div class="font-display text-xl font-bold leading-snug text-heading">{{ $pending['prize_name'] ?? 'Prize' }}</div>
+                    <div class="mt-1 font-mono text-lg font-bold tracking-wider text-info">{{ $pending['code'] }}</div>
                 </div>
                 @if ($pending['status'] === 'redeemed')
-                    <span class="pill bg-emerald-50 text-emerald-800 ring-1 ring-emerald-300">Already redeemed</span>
+                    <span class="pill bg-success-soft text-success ring-1 ring-success-line">Already redeemed</span>
                 @elseif ($pending['status'] === 'expired')
-                    <span class="pill bg-rose-50 text-rose-700 ring-1 ring-rose-300">Expired</span>
+                    <span class="pill bg-danger-soft text-danger ring-1 ring-danger-line">Expired</span>
                 @else
-                    <span class="pill bg-brand-50 text-brand-700 ring-1 ring-brand-300" x-text="remaining"></span>
+                    <span class="pill bg-info-soft text-info ring-1 ring-info-line" x-text="remaining"></span>
                 @endif
             </div>
 
-            <div class="mt-5 grid grid-cols-1 gap-3 rounded-xl border-2 border-slate-200 bg-slate-50 p-4 sm:grid-cols-3">
+            <div class="mt-5 grid grid-cols-1 gap-3 rounded-xl border-2 border-line bg-raised p-4 sm:grid-cols-3">
                 <div>
                     <div class="label">Email</div>
-                    <div class="text-sm font-semibold text-slate-800">{{ $pending['masked_email'] ?? '—' }}</div>
+                    <div class="text-sm font-semibold text-body">{{ $pending['masked_email'] ?? '—' }}</div>
                 </div>
                 <div>
                     <div class="label">Full name</div>
-                    <div class="text-sm font-semibold text-slate-800">{{ $pending['masked_full_name'] ?? '—' }}</div>
+                    <div class="text-sm font-semibold text-body">{{ $pending['masked_full_name'] ?? '—' }}</div>
                 </div>
                 <div>
                     <div class="label">Phone</div>
-                    <div class="text-sm font-semibold text-slate-800">{{ $pending['masked_phone'] ?? '—' }}</div>
+                    <div class="text-sm font-semibold text-body">{{ $pending['masked_phone'] ?? '—' }}</div>
                 </div>
                 @if ($pending['invoice_number'])
                     <div>
                         <div class="label">Invoice number</div>
-                        <div class="break-all font-mono text-base font-bold text-slate-900">{{ $pending['invoice_number'] }}</div>
+                        <div class="break-all font-mono text-base font-bold text-heading">{{ $pending['invoice_number'] }}</div>
                     </div>
                 @endif
             </div>
 
             @unless ($pending['redeemable'])
-                <p class="mt-3 text-sm text-slate-600">This voucher can no longer be redeemed.</p>
+                <p class="mt-3 text-sm text-muted">This voucher can no longer be redeemed.</p>
             @endunless
 
             <div class="mt-5 flex justify-end gap-2">

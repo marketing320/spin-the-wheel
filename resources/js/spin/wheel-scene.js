@@ -1,13 +1,9 @@
 import * as THREE from 'three';
-import { drawWheelFace, labelFontReady } from './wheel-face';
+import { drawWheelFace, onWheelAssets } from './wheel-face';
 
 /**
- * Renders the prize wheel with a flat pixel-art aesthetic. Uses Three.js when
- * WebGL is available and falls back to a rotated 2D canvas. The face itself is
- * drawn by wheel-face.js.
- *
- * Segments show the prize NAME in a large, readable pixel font (no images on
- * the wheel — the prize image is shown in the live pointer display instead).
+ * Renders the spinning prize wheel. Uses Three.js when WebGL is available and
+ * falls back to a rotated 2D canvas. The face itself is drawn by wheel-face.js.
  *
  * Layout convention (must match App\Services\WheelAnimationService):
  *   segment i occupies clockwise angles [i*seg, (i+1)*seg) starting at the top.
@@ -16,9 +12,10 @@ import { drawWheelFace, labelFontReady } from './wheel-face';
  */
 
 const DEG2RAD = Math.PI / 180;
-const FACE_SIZE = 1024;
+const FOV = 45;
+const DISC_RADIUS = 2;
 
-/** Smooth sampling keeps the pixel font readable while the wheel is rotated. */
+/** Smooth sampling keeps names and pictures readable while the wheel turns. */
 function makeFaceTexture(canvas, renderer) {
     const texture = new THREE.CanvasTexture(canvas);
     texture.minFilter = THREE.LinearMipmapLinearFilter;
@@ -36,6 +33,8 @@ class ThreeWheel {
         this._redrawQueued = false;
 
         const size = Math.min(container.clientWidth || 360, container.clientHeight || 360) || 360;
+        // Event screens show the wheel far larger than a phone does.
+        this.faceSize = size > 700 ? 2048 : 1024;
 
         this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -45,21 +44,21 @@ class ThreeWheel {
         container.appendChild(this.renderer.domElement);
 
         this.scene = new THREE.Scene();
-        this.camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-        this.camera.position.set(0, 0, 5.1); // close in so the disc nearly fills the stage
+        this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
+        // Exactly far enough back for the disc to fill the stage edge to edge.
+        this.camera.position.set(0, 0, DISC_RADIUS / Math.tan((FOV / 2) * DEG2RAD));
 
         this.wheelGroup = new THREE.Group();
         this.scene.add(this.wheelGroup);
 
-        this.texture = makeFaceTexture(drawWheelFace(segments, FACE_SIZE), this.renderer);
+        this.texture = makeFaceTexture(drawWheelFace(segments, this.faceSize), this.renderer);
         this.face = new THREE.Mesh(
-            new THREE.CircleGeometry(2, 96),
+            new THREE.CircleGeometry(DISC_RADIUS, 128),
             new THREE.MeshBasicMaterial({ map: this.texture, transparent: true })
         );
         this.wheelGroup.add(this.face);
 
-        // Redraw once the label font has loaded so labels use it.
-        labelFontReady().then(() => this._scheduleRedraw());
+        onWheelAssets(segments, () => this._scheduleRedraw());
 
         this._onResize = () => this.resize();
         window.addEventListener('resize', this._onResize);
@@ -72,7 +71,7 @@ class ThreeWheel {
         this._redrawQueued = true;
         requestAnimationFrame(() => {
             this._redrawQueued = false;
-            this.texture.image = drawWheelFace(this.segments, FACE_SIZE);
+            this.texture.image = drawWheelFace(this.segments, this.faceSize);
             this.texture.needsUpdate = true;
         });
     }
@@ -111,7 +110,7 @@ class CanvasWheel {
         container.appendChild(canvas);
         this.canvas = canvas;
 
-        labelFontReady().then(() => this._redraw());
+        onWheelAssets(segments, () => this._redraw());
     }
 
     _redraw() {

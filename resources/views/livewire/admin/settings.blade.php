@@ -7,8 +7,8 @@
             {{-- OTP & verification --}}
             <div class="space-y-4">
                 <div>
-                    <h3 class="text-sm font-bold leading-relaxed text-slate-900">OTP &amp; verification</h3>
-                    <p class="mt-0.5 text-xs text-slate-600">
+                    <h3 class="text-base font-bold leading-snug text-heading">OTP &amp; verification</h3>
+                    <p class="mt-0.5 text-xs text-muted">
                         Controls how email one-time passwords expire, how often they can be resent, and how many attempts are allowed.
                     </p>
                 </div>
@@ -33,10 +33,10 @@
             </div>
 
             {{-- Spin --}}
-            <div class="border-t border-slate-200 pt-6 space-y-4">
+            <div class="border-t border-line pt-6 space-y-4">
                 <div>
-                    <h3 class="text-sm font-bold leading-relaxed text-slate-900">Spin</h3>
-                    <p class="mt-0.5 text-xs text-slate-600">
+                    <h3 class="text-base font-bold leading-snug text-heading">Spin</h3>
+                    <p class="mt-0.5 text-xs text-muted">
                         Failsafe lock timeout and the default wheel animation duration used when a spin starts.
                     </p>
                 </div>
@@ -45,23 +45,23 @@
                     <div>
                         <label class="label" for="settings-spin-lock-timeout-seconds">Lock timeout (seconds)</label>
                         <input id="settings-spin-lock-timeout-seconds" type="number" wire:model="spin_lock_timeout_seconds" min="10" max="600" class="field">
-                        <p class="mt-1 text-xs text-slate-600">Stuck spin locks are released after this many seconds.</p>
+                        <p class="mt-1 text-xs text-muted">Stuck spin locks are released after this many seconds.</p>
                         @error('spin_lock_timeout_seconds') <p role="alert" class="field-error">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="label" for="settings-spin-default-duration-ms">Default animation duration (ms)</label>
                         <input id="settings-spin-default-duration-ms" type="number" wire:model="spin_default_duration_ms" min="2000" max="20000" step="500" class="field">
-                        <p class="mt-1 text-xs text-slate-600">How long the wheel spins, in milliseconds (2000–20000). Ideally match your spin sound length so audio and animation end together.</p>
+                        <p class="mt-1 text-xs text-muted">How long the wheel spins, in milliseconds (2000–20000). Ideally match your spin sound length so audio and animation end together.</p>
                         @error('spin_default_duration_ms') <p role="alert" class="field-error">{{ $message }}</p> @enderror
                     </div>
                 </div>
             </div>
 
             {{-- Branding --}}
-            <div class="border-t border-slate-200 pt-6 space-y-4">
+            <div class="border-t border-line pt-6 space-y-4">
                 <div>
-                    <h3 class="text-sm font-bold leading-relaxed text-slate-900">Branding</h3>
-                    <p class="mt-0.5 text-xs text-slate-600">
+                    <h3 class="text-base font-bold leading-snug text-heading">Branding</h3>
+                    <p class="mt-0.5 text-xs text-muted">
                         Public-facing app name, tagline, and terms &amp; conditions text.
                     </p>
                 </div>
@@ -81,22 +81,22 @@
                 <div>
                     <label class="label" for="settings-terms">Terms &amp; conditions</label>
                     <textarea id="settings-terms" wire:model="terms" rows="5" class="field"></textarea>
-                    <p class="mt-1 text-xs text-slate-600">Shown to players where terms are referenced. Leave blank to hide.</p>
+                    <p class="mt-1 text-xs text-muted">Shown to players where terms are referenced. Leave blank to hide.</p>
                     @error('terms') <p role="alert" class="field-error">{{ $message }}</p> @enderror
                 </div>
             </div>
 
             {{-- Celebration image confetti --}}
-            <div class="border-t border-slate-200 pt-6 space-y-4">
+            <div class="border-t border-line pt-6 space-y-4">
                 <div>
-                    <h3 class="text-sm font-bold leading-relaxed text-slate-900">Celebration image confetti</h3>
-                    <p class="mt-0.5 text-xs text-slate-600">
+                    <h3 class="text-base font-bold leading-snug text-heading">Celebration image confetti</h3>
+                    <p class="mt-0.5 text-xs text-muted">
                         Rain your own uploaded image on every win, on top of the normal confetti (player result + live-view).
                     </p>
                 </div>
 
-                <label class="flex items-center gap-2 text-sm text-slate-600">
-                    <input type="checkbox" wire:model="celebration_image_enabled" class="h-4 w-4 rounded accent-brand-500">
+                <label class="flex items-center gap-2 text-sm text-muted">
+                    <input type="checkbox" wire:model="celebration_image_enabled" class="h-4 w-4 rounded accent-gold-500">
                     Enable image confetti
                 </label>
 
@@ -104,32 +104,32 @@
                     <div>
                         <label class="label" for="settings-celebration-image">Confetti image</label>
                         <div class="flex items-center gap-3">
-                            <span class="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-lg border-2 border-slate-200 bg-slate-50">
+                            <span class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border-2 border-line bg-raised">
                                 @if ($celebration_image)
                                     <img src="{{ $celebration_image->temporaryUrl() }}" alt="" class="h-full w-full object-contain">
                                 @elseif ($celebration_image_path)
                                     <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($celebration_image_path) }}" alt="" class="h-full w-full object-contain">
                                 @else
-                                    <i data-lucide="image" class="h-6 w-6 text-slate-600"></i>
+                                    <i data-lucide="image" class="h-6 w-6 text-muted"></i>
                                 @endif
                             </span>
                             <input id="settings-celebration-image" type="file" wire:model="celebration_image" accept="image/png,image/jpeg,image/webp,image/gif" class="field !py-2 text-xs">
                         </div>
-                        <p class="mt-1 text-xs text-slate-600">PNG/JPG/WEBP/GIF, max 2&nbsp;MB. A transparent PNG looks best.</p>
-                        <div wire:loading wire:target="celebration_image" class="mt-1 text-xs text-brand-600">Uploading…</div>
+                        <p class="mt-1 text-xs text-muted">PNG/JPG/WEBP/GIF, max 2&nbsp;MB. A transparent PNG looks best.</p>
+                        <div wire:loading wire:target="celebration_image" class="mt-1 text-xs text-info">Uploading…</div>
                         @error('celebration_image') <p role="alert" class="field-error">{{ $message }}</p> @enderror
                     </div>
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label class="label" for="settings-celebration-image-count">Amount</label>
                             <input id="settings-celebration-image-count" type="number" wire:model="celebration_image_count" min="5" max="120" class="field">
-                            <p class="mt-1 text-xs text-slate-600">Particles per burst.</p>
+                            <p class="mt-1 text-xs text-muted">Particles per burst.</p>
                             @error('celebration_image_count') <p role="alert" class="field-error">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label class="label" for="settings-celebration-image-size">Size (px)</label>
                             <input id="settings-celebration-image-size" type="number" wire:model="celebration_image_size" min="16" max="160" class="field">
-                            <p class="mt-1 text-xs text-slate-600">On-screen size.</p>
+                            <p class="mt-1 text-xs text-muted">On-screen size.</p>
                             @error('celebration_image_size') <p role="alert" class="field-error">{{ $message }}</p> @enderror
                         </div>
                     </div>
@@ -137,10 +137,10 @@
             </div>
 
             {{-- Redemption --}}
-            <div class="border-t border-slate-200 pt-6 space-y-4">
+            <div class="border-t border-line pt-6 space-y-4">
                 <div>
-                    <h3 class="text-sm font-bold leading-relaxed text-slate-900">Redemption</h3>
-                    <p class="mt-0.5 text-xs text-slate-600">
+                    <h3 class="text-base font-bold leading-snug text-heading">Redemption</h3>
+                    <p class="mt-0.5 text-xs text-muted">
                         How long a won voucher stays valid before it expires. Individual prizes can override this in Prizes → Voucher expiry override.
                     </p>
                 </div>

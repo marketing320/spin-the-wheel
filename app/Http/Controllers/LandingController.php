@@ -6,6 +6,7 @@ use App\Models\Campaign;
 use App\Services\WheelAnimationService;
 use App\Support\Settings;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 
 class LandingController extends Controller
@@ -22,7 +23,7 @@ class LandingController extends Controller
             'prizes' => $prizes,
             // Only what the decorative hero wheel draws.
             'segments' => $campaign
-                ? collect($animation->segments($campaign, $prizes))->map(fn (array $s) => ['label' => $s['label'], 'color' => $s['color']])->all()
+                ? collect($animation->segments($campaign, $prizes))->map(fn (array $s) => Arr::only($s, ['label', 'color', 'image']))->all()
                 : [],
             'player' => $player,
             'tagline' => Settings::get('branding.tagline'),

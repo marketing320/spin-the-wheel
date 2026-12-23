@@ -5,11 +5,11 @@ import { subscribeToSpins } from './live-sync';
 import { setFitText, showPointerPrize } from './pointer-prize';
 
 const RARITY_BADGES = {
-    common: 'bg-slate-100 text-slate-700 ring-slate-300',
-    uncommon: 'bg-emerald-100 text-emerald-800 ring-emerald-300',
-    rare: 'bg-sky-100 text-sky-800 ring-sky-300',
-    epic: 'bg-violet-100 text-violet-800 ring-violet-300',
-    legendary: 'bg-amber-100 text-amber-800 ring-amber-400',
+    common: 'bg-raised text-body ring-line',
+    uncommon: 'bg-success-soft text-success ring-success-line',
+    rare: 'bg-info-soft text-info ring-info-line',
+    epic: 'bg-epic-soft text-epic ring-epic-line',
+    legendary: 'bg-warn-soft text-warn ring-warn-line',
 };
 
 function readConfig() {

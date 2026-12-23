@@ -3,9 +3,9 @@ import 'sweetalert2/dist/sweetalert2.min.css';
 
 const sharedOptions = {
     buttonsStyling: false,
-    backdrop: 'rgba(15, 23, 42, 0.5)',
+    backdrop: 'rgba(6, 13, 32, 0.75)',
     customClass: {
-        popup: 'arcade-swal',
+        popup: 'poster-swal',
         confirmButton: 'btn-primary',
         cancelButton: 'btn-ghost',
     },

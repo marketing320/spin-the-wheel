@@ -7,22 +7,22 @@
 
     @if (! $campaign)
         <div class="glass rounded-2xl p-8 text-center">
-            <p class="text-slate-600">There is no active campaign yet.</p>
-            <p class="mt-1 text-sm text-slate-600">Play rules attach to the active campaign, so create and activate one first.</p>
+            <p class="text-muted">There is no active campaign yet.</p>
+            <p class="mt-1 text-sm text-muted">Play rules attach to the active campaign, so create and activate one first.</p>
             <a href="{{ route('admin.campaigns') }}" class="btn-primary mt-4 inline-block !py-2 text-sm">Go to campaigns</a>
         </div>
     @else
         <div class="glass mb-5 rounded-2xl p-4">
-            <p class="text-sm text-slate-600">
-                Rules apply to the active campaign <span class="font-semibold text-slate-900">“{{ $campaign->name }}”</span>.
-                Every active rule is enforced together — a player must satisfy <span class="font-semibold text-slate-900">all</span> of them before they can spin.
+            <p class="text-sm text-muted">
+                Rules apply to the active campaign <span class="font-semibold text-heading">“{{ $campaign->name }}”</span>.
+                Every active rule is enforced together — a player must satisfy <span class="font-semibold text-heading">all</span> of them before they can spin.
             </p>
         </div>
 
         <div class="glass overflow-hidden rounded-2xl">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
-                    <thead class="border-b-2 border-slate-300 bg-slate-50 text-sm text-slate-700">
+                    <thead class="border-b-2 border-line bg-raised text-sm text-body">
                         <tr>
                             <th class="px-4 py-3">Rule type</th>
                             <th class="px-4 py-3">Configuration</th>
@@ -30,13 +30,13 @@
                             <th class="px-4 py-3 text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-200">
+                    <tbody class="divide-y divide-line">
                         @forelse ($playRules as $rule)
-                            <tr class="hover:bg-slate-100">
+                            <tr class="hover:bg-raised">
                                 <td class="px-4 py-3">
-                                    <div class="font-semibold text-slate-900">{{ \App\Livewire\Admin\PlayRules::LABELS[$rule->rule_type] ?? $rule->rule_type }}</div>
+                                    <div class="font-semibold text-heading">{{ \App\Livewire\Admin\PlayRules::LABELS[$rule->rule_type] ?? $rule->rule_type }}</div>
                                 </td>
-                                <td class="px-4 py-3 text-slate-600">
+                                <td class="px-4 py-3 text-muted">
                                     @switch ($rule->rule_type)
                                         @case (\App\Models\PlayRule::TYPE_EVERY_X_HOURS)
                                             every {{ $rule->cooldown_hours }}h
@@ -53,24 +53,24 @@
                                 </td>
                                 <td class="px-4 py-3">
                                     @if ($rule->is_active)
-                                        <span class="pill bg-emerald-50 text-emerald-800 ring-1 ring-emerald-300"><span class="inline-block h-2 w-2 rounded-full bg-emerald-400"></span> Active</span>
+                                        <span class="pill bg-success-soft text-success ring-1 ring-success-line"><span class="inline-block h-2 w-2 rounded-full bg-emerald-400"></span> Active</span>
                                     @else
-                                        <span class="pill bg-slate-100 text-slate-700">Inactive</span>
+                                        <span class="pill bg-raised text-body">Inactive</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3">
                                     <div class="flex items-center justify-end gap-1">
-                                        <button wire:click="edit({{ $rule->id }})" class="row-action text-brand-700 hover:text-brand-700">Edit</button>
+                                        <button wire:click="edit({{ $rule->id }})" class="row-action text-info hover:text-info">Edit</button>
                                         <button wire:click="delete({{ $rule->id }})"
                                                 data-swal-confirm-title="Delete play rule?"
                                                 data-swal-confirm="Delete this play rule? This cannot be undone."
                                                 data-swal-confirm-button="Delete"
-                                                class="row-action text-rose-700 hover:text-rose-700">Delete</button>
+                                                class="row-action text-danger hover:text-danger">Delete</button>
                                     </div>
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="4" class="px-4 py-10 text-center text-slate-600">No play rules yet. Add one to limit how often players can spin.</td></tr>
+                            <tr><td colspan="4" class="px-4 py-10 text-center text-muted">No play rules yet. Add one to limit how often players can spin.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -86,7 +86,7 @@
                             <option value="{{ $value }}">{{ $label }}</option>
                         @endforeach
                     </select>
-                    <p class="mt-1 text-sm text-slate-600">{{ \App\Livewire\Admin\PlayRules::DESCRIPTIONS[$rule_type] ?? '' }}</p>
+                    <p class="mt-1 text-sm text-muted">{{ \App\Livewire\Admin\PlayRules::DESCRIPTIONS[$rule_type] ?? '' }}</p>
                     @error('rule_type') <p role="alert" class="field-error">{{ $message }}</p> @enderror
                 </div>
 
@@ -114,8 +114,8 @@
                     </div>
                 @endif
 
-                <label class="flex items-center gap-2 text-sm text-slate-600">
-                    <input type="checkbox" wire:model="is_active" class="h-4 w-4 rounded accent-brand-500">
+                <label class="flex items-center gap-2 text-sm text-muted">
+                    <input type="checkbox" wire:model="is_active" class="h-4 w-4 rounded accent-gold-500">
                     Rule is active
                 </label>
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PrizeArt;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -117,12 +118,10 @@ class Prize extends Model
         return Storage::disk('public')->url($this->image_path);
     }
 
-    /**
-     * Default segment color when the admin did not choose one.
-     */
-    public function displayColor(): string
+    /** The uploaded image, or a drawn stand-in that suits the prize's name. */
+    public function pictureUrl(): string
     {
-        return $this->color ?: '#6366f1';
+        return $this->imageUrl() ?? PrizeArt::url($this);
     }
 
     public function isVoucher(): bool

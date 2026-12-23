@@ -1,5 +1,5 @@
-@props(['text' => '', 'as' => 'div', 'max' => '2.25rem', 'min' => '.75rem'])
-{{-- Pixel heading that scales down so its longest word always fits. --}}
+@props(['text' => '', 'as' => 'div', 'max' => '2.25rem', 'min' => '.875rem'])
+{{-- Heading that scales down so its longest word always fits. --}}
 @php
     $chars = max(4, (int) collect(preg_split('/\s+/u', trim((string) $text)))->map(fn ($word) => mb_strlen($word))->max());
 @endphp

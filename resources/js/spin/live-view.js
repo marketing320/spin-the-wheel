@@ -168,7 +168,7 @@ function initLiveView() {
         const players = Array.isArray(queue.players) ? queue.players : [];
         const addNote = (text) => {
             const note = document.createElement('li');
-            note.className = 'font-bold text-stage-300';
+            note.className = 'col-span-full font-bold text-muted';
             note.textContent = text;
             queueList.appendChild(note);
         };
@@ -180,9 +180,9 @@ function initLiveView() {
 
         players.slice(0, QUEUE_ROWS).forEach((queuedPlayer) => {
             const row = document.createElement('li');
-            row.className = 'flex items-center gap-3 rounded-lg bg-stage-700 px-3 py-2';
+            row.className = 'flex items-center gap-3 rounded-lg bg-raised px-3 py-2';
             const position = document.createElement('span');
-            position.className = 'font-display text-[.75em] text-sun-500';
+            position.className = 'font-display text-[.75em] text-gold-300';
             position.textContent = `#${queuedPlayer.position}`;
             const name = document.createElement('span');
             name.className = 'min-w-0 truncate font-bold text-white';

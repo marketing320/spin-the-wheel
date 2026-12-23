@@ -20,6 +20,12 @@ use Illuminate\Support\Collection;
  */
 class WheelAnimationService
 {
+    /** Slices without their own colour alternate navy and red around the wheel. */
+    public const SLICE_COLORS = ['#12357a', '#b5121b'];
+
+    /** Closes an odd-sized wheel, where two navy slices would otherwise touch. */
+    public const ODD_SLICE_COLOR = '#c8973f';
+
     /**
      * Ordered wheel segments for a campaign. A prize with segment_count > 1
      * occupies that many slots — its actual winning odds stay whatever
@@ -50,14 +56,23 @@ class WheelAnimationService
             }
         }
 
+        $total = $ordered->count();
+
         return $ordered->values()->map(fn (Prize $prize, int $index) => [
             'index' => $index,
             'prize_id' => $prize->id,
             'label' => $prize->name,
-            'color' => $prize->displayColor(),
+            'color' => $prize->color ?: $this->sliceColor($index, $total),
             'rarity' => $prize->rarity,
-            'image' => $prize->imageUrl(),
+            'image' => $prize->pictureUrl(),
         ])->all();
+    }
+
+    private function sliceColor(int $index, int $total): string
+    {
+        $closesOddWheel = $total > 1 && $total % 2 === 1 && $index === $total - 1;
+
+        return $closesOddWheel ? self::ODD_SLICE_COLOR : self::SLICE_COLORS[$index % 2];
     }
 
     /**

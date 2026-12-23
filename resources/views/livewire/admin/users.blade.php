@@ -7,7 +7,7 @@
     <div class="glass overflow-hidden rounded-2xl">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
-                <thead class="border-b border-slate-200 text-xs text-slate-600">
+                <thead class="border-b border-line text-xs text-muted">
                     <tr>
                         <th class="px-4 py-3">Name</th>
                         <th class="px-4 py-3">Email</th>
@@ -16,47 +16,47 @@
                         <th class="px-4 py-3 text-right">Actions</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-200">
+                <tbody class="divide-y divide-line">
                     @forelse ($users as $user)
-                        <tr class="hover:bg-slate-100">
+                        <tr class="hover:bg-raised">
                             <td class="px-4 py-3">
-                                <div class="font-semibold text-slate-900">
+                                <div class="font-semibold text-heading">
                                     {{ $user->name }}
                                     @if ($user->id === $currentUserId)
-                                        <span class="ml-1 text-xs font-medium text-slate-600">(you)</span>
+                                        <span class="ml-1 text-xs font-medium text-muted">(you)</span>
                                     @endif
                                 </div>
                             </td>
-                            <td class="px-4 py-3 text-slate-600">{{ $user->email }}</td>
+                            <td class="px-4 py-3 text-muted">{{ $user->email }}</td>
                             <td class="px-4 py-3">
                                 <div class="flex flex-wrap gap-1.5">
                                     @if ($user->is_admin)
-                                        <span class="pill bg-brand-50 text-brand-700 ring-1 ring-brand-200">Admin</span>
+                                        <span class="pill bg-info-soft text-info ring-1 ring-info-line">Admin</span>
                                     @endif
                                     @if ($user->is_staff)
-                                        <span class="pill bg-slate-100 text-slate-700">Sales / Staff</span>
+                                        <span class="pill bg-raised text-body">Sales / Staff</span>
                                     @endif
                                     @unless ($user->is_admin || $user->is_staff)
-                                        <span class="pill bg-rose-50 text-rose-700 ring-1 ring-rose-300">No access</span>
+                                        <span class="pill bg-danger-soft text-danger ring-1 ring-danger-line">No access</span>
                                     @endunless
                                 </div>
                             </td>
-                            <td class="px-4 py-3 text-xs text-slate-600">{{ $user->created_at?->format('M j, Y') ?? '—' }}</td>
+                            <td class="px-4 py-3 text-xs text-muted">{{ $user->created_at?->format('M j, Y') ?? '—' }}</td>
                             <td class="px-4 py-3">
                                 <div class="flex items-center justify-end gap-2">
-                                    <button wire:click="edit({{ $user->id }})" class="row-action text-brand-700 hover:text-brand-600">Edit</button>
+                                    <button wire:click="edit({{ $user->id }})" class="row-action text-info hover:text-info">Edit</button>
                                     @if ($user->id !== $currentUserId)
                                         <button wire:click="delete({{ $user->id }})"
                                                 data-swal-confirm-title="Delete user?"
                                                 data-swal-confirm="Delete {{ $user->email }}? This cannot be undone."
                                                 data-swal-confirm-button="Delete"
-                                                class="row-action text-rose-700 hover:text-rose-800">Delete</button>
+                                                class="row-action text-danger hover:text-danger">Delete</button>
                                     @endif
                                 </div>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="px-4 py-10 text-center text-slate-600">No users found.</td></tr>
+                        <tr><td colspan="5" class="px-4 py-10 text-center text-muted">No users found.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -68,13 +68,13 @@
     </div>
 
     {{-- Danger zone: reset all player + winner data on this instance. --}}
-    <div class="mt-8 rounded-2xl border-2 border-rose-300 bg-rose-50 p-5">
+    <div class="mt-8 rounded-2xl border-2 border-danger-line bg-danger-soft p-5">
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div class="max-w-xl">
-                <h3 class="flex items-center gap-2 font-display text-sm font-bold leading-relaxed text-rose-800">
+                <h3 class="flex items-center gap-2 font-display text-base font-bold leading-snug !text-danger">
                     <i data-lucide="alert-triangle" class="h-5 w-5"></i> Reset campaign data
                 </h3>
-                <p class="mt-1 text-sm text-rose-700">
+                <p class="mt-1 text-sm text-danger">
                     Permanently deletes <strong>all players, spins, winners, vouchers, form
                     responses, OTPs</strong> and queue/geofence logs, then restores the active
                     campaign's prize stock. Use this to clear test data before going live.
@@ -86,7 +86,7 @@
                     This cannot be undone.
                 </p>
             </div>
-            <button wire:click="confirmReset" class="btn-primary !border-rose-700 !bg-rose-600 !py-2 text-sm hover:!bg-rose-700">
+            <button wire:click="confirmReset" class="btn-primary !py-2 text-sm">
                 <i data-lucide="trash-2" class="h-4 w-4"></i> Reset data
             </button>
         </div>
@@ -111,7 +111,7 @@
                     <input id="users-password" type="password" wire:model="password" class="field" autocomplete="new-password">
                     @error('password') <p role="alert" class="field-error">{{ $message }}</p> @enderror
                     @if ($editingId)
-                        <p class="mt-1 text-xs text-slate-600">Leave blank to keep the current password.</p>
+                        <p class="mt-1 text-xs text-muted">Leave blank to keep the current password.</p>
                     @endif
                 </div>
                 <div>
@@ -122,12 +122,12 @@
             <div>
                 <span class="label">Role</span>
                 <div class="space-y-2">
-                    <label class="flex items-center gap-2 text-sm text-slate-600">
-                        <input type="checkbox" wire:model="is_staff" class="h-4 w-4 rounded accent-brand-500">
+                    <label class="flex items-center gap-2 text-sm text-muted">
+                        <input type="checkbox" wire:model="is_staff" class="h-4 w-4 rounded accent-gold-500">
                         Sales / Staff — dashboard, spin history &amp; voucher redemption
                     </label>
-                    <label class="flex items-center gap-2 text-sm text-slate-600">
-                        <input type="checkbox" wire:model="is_admin" class="h-4 w-4 rounded accent-brand-500">
+                    <label class="flex items-center gap-2 text-sm text-muted">
+                        <input type="checkbox" wire:model="is_admin" class="h-4 w-4 rounded accent-gold-500">
                         Admin — full access, including user management
                     </label>
                 </div>
@@ -144,7 +144,7 @@
     {{-- Reset confirmation --}}
     <x-admin.modal :show="$showResetModal" :title="'Reset campaign data'" closes="showResetModal">
         <div class="space-y-4">
-            <div class="rounded-xl border-2 border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            <div class="rounded-xl border-2 border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
                 This deletes every player and all play history across the whole app. There is no undo.
             </div>
             <div>
@@ -154,7 +154,7 @@
             </div>
             <div class="flex justify-end gap-2 pt-1">
                 <button type="button" wire:click="$set('showResetModal', false)" class="btn-ghost !py-2 text-sm">Cancel</button>
-                <button type="button" wire:click="resetCampaign" class="btn-primary !border-rose-700 !bg-rose-600 !py-2 text-sm hover:!bg-rose-700">
+                <button type="button" wire:click="resetCampaign" class="btn-primary !py-2 text-sm">
                     Permanently reset
                 </button>
             </div>

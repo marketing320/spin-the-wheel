@@ -3,11 +3,11 @@
 
     <div class="card">
         <div class="mb-6 text-center">
-            <span class="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-xl border-[3px] border-slate-900 bg-brand-500 text-white pixel-shadow"><i data-lucide="mail-open" class="h-7 w-7"></i></span>
-            <h1 class="text-xl font-bold leading-snug text-slate-900">Check your inbox</h1>
-            <p class="mt-3 text-base text-slate-700">
+            <span class="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-xl border-2 border-gold-500 bg-cherry-500 text-white lift"><i data-lucide="mail-open" class="h-7 w-7"></i></span>
+            <h1 class="text-3xl leading-tight italic text-heading">Check your inbox</h1>
+            <p class="mt-3 text-base text-body">
                 We sent a verification code to<br>
-                <span class="font-bold break-all text-slate-900">{{ $email }}</span>
+                <span class="font-bold break-all text-heading">{{ $email }}</span>
             </p>
         </div>
 
@@ -38,12 +38,12 @@
         </form>
 
         @if ($status)
-            <p role="status" class="mt-4 text-center text-sm font-bold text-brand-700">{{ $status }}</p>
+            <p role="status" class="mt-4 text-center text-sm font-bold text-info">{{ $status }}</p>
         @endif
 
-        <div class="mt-4 flex items-center justify-between text-sm text-slate-700">
-            <a href="{{ route('player.register') }}" wire:navigate class="inline-flex min-h-11 items-center gap-1 font-bold hover:text-slate-900"><i data-lucide="arrow-left" class="h-4 w-4"></i> Change email</a>
-            <button type="button" wire:click="resend" wire:loading.attr="disabled" class="min-h-11 font-bold text-brand-600 hover:text-brand-700 disabled:opacity-50">
+        <div class="mt-4 flex items-center justify-between text-sm text-body">
+            <a href="{{ route('player.register') }}" wire:navigate class="inline-flex min-h-11 items-center gap-1 font-bold hover:text-heading"><i data-lucide="arrow-left" class="h-4 w-4"></i> Change email</a>
+            <button type="button" wire:click="resend" wire:loading.attr="disabled" class="min-h-11 font-bold text-info hover:text-info disabled:opacity-50">
                 Resend code
             </button>
         </div>

@@ -41,7 +41,10 @@ class Prizes extends Component
 
     public $voucher_expiry_hours = null;
 
-    public ?string $color = '#6366f1';
+    /** Off: the slice takes the wheel's automatic navy/red. */
+    public bool $custom_color = false;
+
+    public ?string $color = self::DEFAULT_COLOR;
 
     public $win_percentage = null;
 
@@ -62,6 +65,9 @@ class Prizes extends Component
     public int $sort_order = 0;
 
     public int $segment_count = 1;
+
+    /** Starting point of the colour picker. */
+    public const DEFAULT_COLOR = '#12357a';
 
     /** Maximum wheel slots a single prize may occupy. */
     public const MAX_SEGMENT_COUNT = 10;
@@ -86,7 +92,8 @@ class Prizes extends Component
             'rarity' => ['required', Rule::in(Prize::RARITIES)],
             'type' => ['required', Rule::in(Prize::TYPES)],
             'voucher_expiry_hours' => 'nullable|integer|min:1|max:8760',
-            'color' => 'nullable|string|max:32',
+            'custom_color' => 'boolean',
+            'color' => ['exclude_unless:custom_color,true', 'required', 'regex:/^#[0-9a-f]{6}$/i'],
             'win_percentage' => 'nullable|numeric|min:0|max:100',
             'weight' => 'nullable|integer|min:0',
             'inventory_enabled' => 'boolean',
@@ -110,7 +117,8 @@ class Prizes extends Component
         ]);
         $this->rarity = 'common';
         $this->type = 'physical';
-        $this->color = '#6366f1';
+        $this->custom_color = false;
+        $this->color = self::DEFAULT_COLOR;
         $this->confetti_level = 'light';
         $this->inventory_enabled = false;
         $this->is_active = true;
@@ -129,7 +137,8 @@ class Prizes extends Component
         $this->rarity = $p->rarity;
         $this->type = $p->type;
         $this->voucher_expiry_hours = $p->voucher_expiry_hours;
-        $this->color = $p->color ?? '#6366f1';
+        $this->custom_color = filled($p->color);
+        $this->color = $p->color ?: self::DEFAULT_COLOR;
         $this->win_percentage = $p->win_percentage;
         $this->weight = $p->weight;
         $this->inventory_enabled = $p->inventory_enabled;
@@ -177,8 +186,10 @@ class Prizes extends Component
             $data['staff_redemption_reminder'] = null;
         }
 
-        // Image is stored separately; do not pass the upload object to the model.
-        unset($data['image']);
+        $data['color'] ??= null; // automatic navy/red
+
+        // Not columns: the image is stored separately below.
+        unset($data['image'], $data['custom_color']);
 
         if ($this->image) {
             $data['image_path'] = $this->image->store('prizes', 'public');

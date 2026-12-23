@@ -25,7 +25,7 @@ export function showPointerPrize(segment) {
     const chip = document.getElementById('pointer-prize-chip');
     const image = document.getElementById('pointer-prize-image');
     const icon = document.getElementById('pointer-prize-icon');
-    const color = segment.color || '#0e75bc';
+    const color = segment.color || '#12357a';
 
     setFitText(name, segment.label || '');
     if (chip) {

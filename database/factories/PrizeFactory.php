@@ -17,7 +17,7 @@ class PrizeFactory extends Factory
             'name' => fake()->unique()->words(2, true),
             'description' => null,
             'rarity' => 'common',
-            'color' => fake()->hexColor(),
+            'color' => null,
             'win_percentage' => 10,
             'weight' => 10,
             'inventory_enabled' => false,

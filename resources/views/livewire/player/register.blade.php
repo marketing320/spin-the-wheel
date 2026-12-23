@@ -3,9 +3,9 @@
 
     <div class="card">
         <div class="mb-6 text-center">
-            <span class="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-xl border-[3px] border-slate-900 bg-cherry-500 text-white pixel-shadow"><i data-lucide="gift" class="h-7 w-7"></i></span>
-            <h1 class="text-xl font-bold leading-snug text-slate-900">Enter to win</h1>
-            <p class="mt-3 text-base text-slate-700">
+            <span class="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-xl border-2 border-gold-300 bg-cherry-500 text-white lift"><i data-lucide="gift" class="h-7 w-7"></i></span>
+            <h1 class="text-3xl leading-tight italic text-heading">Enter to win</h1>
+            <p class="mt-3 text-base text-body">
                 Pop in your email and we'll send you a verification code to get started.
             </p>
         </div>
@@ -41,7 +41,7 @@
             </button>
         </form>
 
-        <p class="mt-5 text-center text-sm text-slate-600">
+        <p class="mt-5 text-center text-sm text-muted">
             We only use your email to verify you and deliver your prize.
         </p>
     </div>

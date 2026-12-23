@@ -32,11 +32,11 @@
         @foreach ($tabs as $key => $label)
             <button wire:click="setFilter('{{ $key }}')" aria-pressed="{{ $filter === $key ? 'true' : 'false' }}" @class([
                 'inline-flex min-h-10 items-center gap-2 rounded-lg border-2 px-3 py-1.5 text-sm font-bold transition-colors',
-                'border-slate-900 bg-brand-500 text-white shadow-[3px_3px_0_0_#0f172a]' => $filter === $key,
-                'border-slate-300 bg-white text-slate-700 hover:border-slate-900' => $filter !== $key,
+                'border-gold-500 bg-raised text-gold-200' => $filter === $key,
+                'border-line bg-panel text-body hover:border-gold-500' => $filter !== $key,
             ])>
                 {{ $label }}
-                <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{{ $counts[$key] }}</span>
+                <span class="rounded-full bg-night-900 px-2 py-0.5 text-xs text-muted">{{ $counts[$key] }}</span>
             </button>
         @endforeach
     </div>
@@ -44,7 +44,7 @@
     <div class="glass overflow-hidden rounded-2xl">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
-                <thead class="border-b border-slate-200 text-xs text-slate-600">
+                <thead class="border-b border-line text-xs text-muted">
                     <tr>
                         <th class="px-4 py-3">Code</th>
                         <th class="px-4 py-3">Prize</th>
@@ -55,42 +55,42 @@
                         @if ($isAdmin)<th class="px-4 py-3 text-right">Actions</th>@endif
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-200">
+                <tbody class="divide-y divide-line">
                     @forelse ($vouchers as $v)
                         @php
                             $status = $v->displayStatus();
                             $email = $isAdmin ? $v->player?->email : \App\Support\PrivacyMask::reveal3($v->player?->email);
                             $name = $isAdmin ? $v->player?->display_name : \App\Support\PrivacyMask::reveal3($v->player?->display_name);
                         @endphp
-                        <tr class="hover:bg-slate-100">
-                            <td class="px-4 py-3 font-mono text-base font-bold tracking-wider whitespace-nowrap text-slate-900">{{ $v->code }}</td>
+                        <tr class="hover:bg-raised">
+                            <td class="px-4 py-3 font-mono text-base font-bold tracking-wider whitespace-nowrap text-heading">{{ $v->code }}</td>
                             <td class="px-4 py-3">
-                                <div class="font-semibold text-slate-900">{{ $v->prize?->name ?? '—' }}</div>
-                                <div class="text-xs text-slate-600">{{ ucfirst($v->prize?->rarity ?? '') }}</div>
+                                <div class="font-semibold text-heading">{{ $v->prize?->name ?? '—' }}</div>
+                                <div class="text-xs text-muted">{{ ucfirst($v->prize?->rarity ?? '') }}</div>
                             </td>
                             <td class="px-4 py-3">
-                                <div class="text-slate-800">{{ $email ?: '—' }}</div>
-                                @if ($name)<div class="text-xs text-slate-600">{{ $name }}</div>@endif
+                                <div class="text-body">{{ $email ?: '—' }}</div>
+                                @if ($name)<div class="text-xs text-muted">{{ $name }}</div>@endif
                             </td>
                             <td class="px-4 py-3">
                                 @switch($status)
                                     @case('redeemed')
-                                        <span class="pill bg-emerald-50 text-emerald-800 ring-1 ring-emerald-300">Redeemed</span>
+                                        <span class="pill bg-success-soft text-success ring-1 ring-success-line">Redeemed</span>
                                         @break
                                     @case('rotated')
-                                        <span class="pill bg-indigo-50 text-indigo-700 ring-1 ring-indigo-300">Rotated</span>
+                                        <span class="pill bg-info-soft text-info ring-1 ring-info-line">Rotated</span>
                                         @break
                                     @case('expired')
-                                        <span class="pill bg-rose-50 text-rose-700 ring-1 ring-rose-300">Expired</span>
+                                        <span class="pill bg-danger-soft text-danger ring-1 ring-danger-line">Expired</span>
                                         @break
                                     @default
-                                        <span class="pill bg-amber-50 text-amber-800 ring-1 ring-amber-300">Active</span>
+                                        <span class="pill bg-warn-soft text-warn ring-1 ring-warn-line">Active</span>
                                 @endswitch
                             </td>
-                            <td class="px-4 py-3 text-xs text-slate-600">{{ $v->expires_at?->format('M j, Y g:i A') ?? '—' }}</td>
-                            <td class="px-4 py-3 text-xs text-slate-600">
+                            <td class="px-4 py-3 text-xs text-muted">{{ $v->expires_at?->format('M j, Y g:i A') ?? '—' }}</td>
+                            <td class="px-4 py-3 text-xs text-muted">
                                 @if ($v->redeemed_at)
-                                    <div class="text-slate-700">{{ $v->redeemed_at->format('M j, Y g:i A') }}</div>
+                                    <div class="text-body">{{ $v->redeemed_at->format('M j, Y g:i A') }}</div>
                                     <div>by {{ $v->redeemedByUser?->name ?? 'Unknown' }}</div>
                                 @else
                                     —
@@ -105,18 +105,18 @@
                                                     data-swal-confirm="Rotate voucher {{ $v->code }} back onto the wheel? Its prize stock and odds will be restored."
                                                     data-swal-confirm-button="Rotate"
                                                     data-swal-confirm-tone="primary"
-                                                    class="row-action text-indigo-700 hover:text-indigo-800">
+                                                    class="row-action text-info hover:text-info">
                                                 Rotate to wheel
                                             </button>
                                         @else
-                                            <span class="text-xs text-slate-600">—</span>
+                                            <span class="text-xs text-muted">—</span>
                                         @endif
                                     </div>
                                 </td>
                             @endif
                         </tr>
                     @empty
-                        <tr><td colspan="{{ $isAdmin ? 7 : 6 }}" class="px-4 py-10 text-center text-slate-600">No vouchers found.</td></tr>
+                        <tr><td colspan="{{ $isAdmin ? 7 : 6 }}" class="px-4 py-10 text-center text-muted">No vouchers found.</td></tr>
                     @endforelse
                 </tbody>
             </table>

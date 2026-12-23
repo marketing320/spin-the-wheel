@@ -3,6 +3,7 @@
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LiveViewController;
 use App\Http\Controllers\PlayerAuthController;
+use App\Http\Controllers\PrizeArtController;
 use App\Http\Controllers\SpinActionController;
 use App\Http\Controllers\SpinController;
 use App\Http\Controllers\VoucherCodeController;
@@ -10,6 +11,7 @@ use App\Livewire\Player\PastPrizes;
 use App\Livewire\Player\Register;
 use App\Livewire\Player\RegistrationForm;
 use App\Livewire\Player\VerifyOtp;
+use App\Support\PrizeArt;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -35,6 +37,14 @@ Route::get('/front-view', [LiveViewController::class, 'frontView'])->name('front
 // the fly without an auth gate (same pattern as a password-reset link).
 Route::get('/voucher/{code}/qr', [VoucherCodeController::class, 'qr'])->name('voucher.qr');
 Route::get('/voucher/{code}/barcode', [VoucherCodeController::class, 'barcode'])->name('voucher.barcode');
+
+// Drawn voucher pictures for prizes without an uploaded image. Cacheable, so
+// no session or cookies.
+Route::get('/prize-art/{style}/{amount}', [PrizeArtController::class, 'voucher'])
+    ->whereIn('style', [PrizeArt::STYLE_VOUCHER, PrizeArt::STYLE_COFFEE])
+    ->where('amount', '[0-9]{1,4}')
+    ->withoutMiddleware('web')
+    ->name('prize-art.voucher');
 
 /*
 |--------------------------------------------------------------------------

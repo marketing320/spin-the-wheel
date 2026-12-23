@@ -15,7 +15,7 @@ class WheelFrameTest extends TestCase
 
     private const MOBILE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile';
 
-    public function test_player_wheel_uses_the_stationary_ring_frame_without_an_outer_bezel(): void
+    public function test_player_wheel_uses_the_stationary_gold_rim(): void
     {
         $campaign = Campaign::factory()->create();
         $player = Player::factory()->create();
@@ -53,17 +53,11 @@ class WheelFrameTest extends TestCase
 
     private function assertFramedWheel(string $html): void
     {
-        $this->assertStringContainsString(asset('img/ring_frame.png'), $html);
-        $this->assertStringContainsString('absolute inset-0 z-0 overflow-hidden rounded-full', $html);
-        $this->assertStringContainsString('z-30 -translate-x-1/2', $html);
-        $this->assertStringContainsString('absolute inset-0 z-10 h-full w-full', $html);
-        $this->assertSame(1, substr_count($html, asset('img/ring_frame.png')));
-
-        preg_match('/id="wheel-stage" class="([^"]+)"/', $html, $stage);
-        $this->assertStringNotContainsString('bg-white', $stage[1] ?? '');
-
-        preg_match('/id="(?:wheel-pointer|live-wheel-pointer)" class="([^"]+)"/', $html, $pointer);
-        $this->assertMatchesRegularExpression('/top-\[-(?:28|36|38)\.3px\]/', $pointer[1] ?? '');
-        $this->assertStringNotContainsString('translate-y', $pointer[1] ?? '');
+        // The turning face sits under one fixed rim, hub and pointer.
+        foreach (['frame', 'hub', 'pointer'] as $part) {
+            $this->assertSame(1, substr_count($html, asset("img/wheel-{$part}.svg")), $part);
+        }
+        $this->assertMatchesRegularExpression('/id="wheel-stage" class="wheel-face"/', $html);
+        $this->assertMatchesRegularExpression('/id="(?:wheel-pointer|live-wheel-pointer)"[^>]*class="wheel-pointer"/', $html);
     }
 }

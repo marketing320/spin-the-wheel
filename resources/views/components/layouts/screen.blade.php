@@ -1,6 +1,6 @@
 @props(['title' => 'Live', 'jsEntry' => 'resources/js/app.js', 'manifest' => 'manifest-live.json'])
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,7 +13,7 @@
          are realtime/server-driven, so a cache layer would risk showing
          stale spin/queue state instead of any benefit. --}}
     <link rel="manifest" href="{{ asset($manifest) }}">
-    <meta name="theme-color" content="#0b1030">
+    <meta name="theme-color" content="#0a1430">
     <link rel="icon" href="{{ asset('icons/live-icon-32.png') }}" sizes="32x32">
     <link rel="apple-touch-icon" href="{{ asset('icons/live-icon-180.png') }}">
 

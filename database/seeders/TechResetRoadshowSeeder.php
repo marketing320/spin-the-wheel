@@ -54,20 +54,20 @@ class TechResetRoadshowSeeder extends Seeder
 
     private function seedPrizes(Campaign $campaign): void
     {
-        // Name, quantity, voucher?, minimum spend (RM), rarity, confetti, colour.
+        // Name, quantity, voucher?, minimum spend (RM), rarity, confetti.
         $prizes = [
-            ['ZUS RM5 Voucher', 50, false, null, 'common', 'light', '#0e75bc'],
-            ['Roadshow RM5 Voucher', 50, true, null, 'common', 'light', '#24b26b'],
-            ['Roadshow RM10 Voucher', 50, true, null, 'uncommon', 'medium', '#7b5cff'],
-            ['Roadshow RM15 Voucher', 30, true, 200, 'rare', 'strong', '#f2711c'],
-            ['Roadshow RM20 Voucher', 20, true, 300, 'epic', 'heavy', '#12a5b0'],
-            ['Roadshow RM50 Voucher', 20, true, 600, 'legendary', 'max', '#e01f25'],
-            ['Brightstar Keycap', 50, false, null, 'common', 'light', '#f6c31c'],
-            ['White Shopping Bag', 100, false, null, 'common', 'light', '#e94b96'],
+            ['ZUS RM5 Voucher', 50, false, null, 'common', 'light'],
+            ['Roadshow RM5 Voucher', 50, true, null, 'common', 'light'],
+            ['Roadshow RM10 Voucher', 50, true, null, 'uncommon', 'medium'],
+            ['Roadshow RM15 Voucher', 30, true, 200, 'rare', 'strong'],
+            ['Roadshow RM20 Voucher', 20, true, 300, 'epic', 'heavy'],
+            ['Roadshow RM50 Voucher', 20, true, 600, 'legendary', 'max'],
+            ['Brightstar Keycap', 50, false, null, 'common', 'light'],
+            ['White Shopping Bag', 100, false, null, 'common', 'light'],
         ];
         $total = array_sum(array_column($prizes, 1));
 
-        foreach ($prizes as $i => [$name, $quantity, $isVoucher, $minSpend, $rarity, $confetti, $color]) {
+        foreach ($prizes as $i => [$name, $quantity, $isVoucher, $minSpend, $rarity, $confetti]) {
             $terms = $minSpend ? "Minimum spend RM{$minSpend}." : 'No minimum spend.';
 
             Prize::create([
@@ -76,7 +76,6 @@ class TechResetRoadshowSeeder extends Seeder
                 'description' => $isVoucher ? $terms : null,
                 'type' => $isVoucher ? Prize::TYPE_VOUCHER : Prize::TYPE_PHYSICAL,
                 'rarity' => $rarity,
-                'color' => $color,
                 'confetti_level' => $confetti,
                 // Odds match the stock, so every prize runs down at a similar pace.
                 'weight' => $quantity,

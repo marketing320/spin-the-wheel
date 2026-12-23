@@ -65,18 +65,17 @@ class DatabaseSeeder extends Seeder
 
     protected function seedPrizes(Campaign $campaign): void
     {
-        // Flat arcade palette (no gradients): blue, green, teal, purple, yellow.
-        // Columns: name, rarity, color, weight, confetti, redemption message,
+        // Columns: name, rarity, weight, confetti, redemption message,
         // type, voucher expiry override (hours; null = use the global default).
         $prizes = [
-            ['Thank You Voucher', 'common', '#0e75bc', 55, 'light', 'Show your voucher code/QR at the counter to claim it.', Prize::TYPE_VOUCHER, null],
-            ['Small Gift', 'uncommon', '#24b26b', 25, 'medium', 'Collect your gift at the registration desk.', Prize::TYPE_PHYSICAL, null],
-            ['Discount Voucher', 'rare', '#12a5b0', 12, 'strong', 'Show your voucher code/QR at the counter for 20% off your next purchase.', Prize::TYPE_VOUCHER, 6],
-            ['Premium Accessory', 'epic', '#7b5cff', 6, 'heavy', 'Our team will contact you to arrange delivery.', Prize::TYPE_PHYSICAL, null],
-            ['Grand Prize', 'legendary', '#f6c31c', 2, 'max', 'Congratulations! Please see the event manager to claim your grand prize.', Prize::TYPE_PHYSICAL, null],
+            ['Thank You Voucher', 'common', 55, 'light', 'Show your voucher code/QR at the counter to claim it.', Prize::TYPE_VOUCHER, null],
+            ['Small Gift', 'uncommon', 25, 'medium', 'Collect your gift at the registration desk.', Prize::TYPE_PHYSICAL, null],
+            ['Discount Voucher', 'rare', 12, 'strong', 'Show your voucher code/QR at the counter for 20% off your next purchase.', Prize::TYPE_VOUCHER, 6],
+            ['Premium Accessory', 'epic', 6, 'heavy', 'Our team will contact you to arrange delivery.', Prize::TYPE_PHYSICAL, null],
+            ['Grand Prize', 'legendary', 2, 'max', 'Congratulations! Please see the event manager to claim your grand prize.', Prize::TYPE_PHYSICAL, null],
         ];
 
-        foreach ($prizes as $i => [$name, $rarity, $color, $weight, $confetti, $redemption, $type, $voucherExpiryHours]) {
+        foreach ($prizes as $i => [$name, $rarity, $weight, $confetti, $redemption, $type, $voucherExpiryHours]) {
             Prize::updateOrCreate(
                 ['campaign_id' => $campaign->id, 'name' => $name],
                 [
@@ -84,7 +83,6 @@ class DatabaseSeeder extends Seeder
                     'rarity' => $rarity,
                     'type' => $type,
                     'voucher_expiry_hours' => $voucherExpiryHours,
-                    'color' => $color,
                     'weight' => $weight,
                     'win_percentage' => $weight, // usable if switched to strict mode
                     'inventory_enabled' => $rarity === 'legendary',

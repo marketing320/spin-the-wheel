@@ -1,5 +1,5 @@
-{{-- Arcade display font (Press Start 2P), readable body font (Nunito), and the
-     wheel's label font (Jersey 15, drawn to canvas by js/spin/wheel-face.js). --}}
+{{-- Montserrat (headings, buttons and the wheel's labels, drawn to canvas by
+     js/spin/wheel-face.js) and Figtree (body text). --}}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Jersey+15&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;1,800;1,900&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">

@@ -2,23 +2,23 @@
 {{-- A won voucher. Redeemable ones show large scannable codes and a countdown. --}}
 <div {{ $attributes->merge(['class' => 'ticket text-center']) }}>
     <div class="flex flex-wrap items-center justify-between gap-2">
-        <span @class(['font-display text-sm font-bold tracking-wider', 'text-slate-900' => $voucher->isRedeemable(), 'text-slate-500 line-through' => ! $voucher->isRedeemable()])>{{ $voucher->code }}</span>
+        <span @class(['font-display text-lg font-bold tracking-wider', 'text-heading' => $voucher->isRedeemable(), 'text-muted line-through' => ! $voucher->isRedeemable()])>{{ $voucher->code }}</span>
         @if ($voucher->isRedeemed())
-            <span class="pill bg-emerald-50 text-emerald-800 ring-1 ring-emerald-300">Redeemed</span>
+            <span class="pill bg-success-soft text-success ring-1 ring-success-line">Redeemed</span>
         @elseif ($voucher->isExpired())
-            <span class="pill bg-rose-50 text-rose-700 ring-1 ring-rose-300">Expired</span>
+            <span class="pill bg-danger-soft text-danger ring-1 ring-danger-line">Expired</span>
         @else
-            <span class="pill bg-brand-50 text-brand-700 ring-1 ring-brand-300">Valid until {{ $voucher->expires_at->format('M j, g:i A') }}</span>
+            <span class="pill bg-info-soft text-info ring-1 ring-info-line">Valid until {{ $voucher->expires_at->format('M j, g:i A') }}</span>
         @endif
     </div>
 
     @if ($voucher->isRedeemable())
-        <img src="{{ route('voucher.qr', $voucher->code) }}" alt="QR code for voucher {{ $voucher->code }}" width="176" height="176" class="mx-auto mt-4 h-44 w-44 rounded-lg border-2 border-slate-900 bg-white p-2">
-        <img src="{{ route('voucher.barcode', $voucher->code) }}" alt="Barcode for voucher {{ $voucher->code }}" class="mx-auto mt-3 h-16 w-full max-w-64 bg-white">
-        <p class="mt-3 text-sm font-bold text-slate-700">Show this to staff to redeem.</p>
+        <img src="{{ route('voucher.qr', $voucher->code) }}" alt="QR code for voucher {{ $voucher->code }}" width="176" height="176" class="mx-auto mt-4 h-44 w-44 rounded-lg bg-white p-2">
+        <img src="{{ route('voucher.barcode', $voucher->code) }}" alt="Barcode for voucher {{ $voucher->code }}" class="mx-auto mt-3 h-20 w-full max-w-72 rounded-lg bg-white px-5 py-2">
+        <p class="mt-3 text-sm font-bold text-body">Show this to staff to redeem.</p>
 
         {{-- "Xd Yh Zm" while more than a day remains, then a ticking HH:MM:SS. --}}
-        <div class="mt-3 rounded-lg bg-cherry-50 px-3 py-2.5"
+        <div class="mt-3 rounded-lg bg-raised px-3 py-2.5"
              x-data="{
                 expiresAt: new Date(@js($voucher->expires_at->toIso8601String())).getTime(),
                 remaining: '',
@@ -40,10 +40,10 @@
              }"
              x-init="tick(); intervalId = setInterval(() => tick(), 1000)">
             <div x-show="!expired">
-                <div class="text-xs font-bold text-slate-600">Time remaining</div>
-                <div class="mt-1 font-display text-lg font-bold tabular-nums text-cherry-700" x-text="remaining"></div>
+                <div class="text-xs font-bold text-muted">Time remaining</div>
+                <div class="mt-1 font-display text-2xl font-bold tabular-nums text-gold-300" x-text="remaining"></div>
             </div>
-            <div x-show="expired" x-cloak class="font-display text-sm font-bold text-rose-700">Expired</div>
+            <div x-show="expired" x-cloak class="font-display text-sm font-bold text-danger">Expired</div>
         </div>
     @endif
 </div>

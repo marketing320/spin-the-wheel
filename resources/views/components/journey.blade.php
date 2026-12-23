@@ -8,21 +8,21 @@
             @php $n = $i + 1; $done = $n < $current; $active = $n === $current; @endphp
             <li class="flex items-center gap-2" @if ($active) aria-current="step" @endif>
                 <span @class([
-                    'grid h-9 w-9 place-items-center rounded-lg border-2 border-slate-900 font-display text-xs',
-                    'bg-brand-500 text-white pixel-shadow' => $active,
-                    'bg-grass-500 text-slate-900' => $done,
-                    'border-slate-400! bg-white text-slate-600' => ! $active && ! $done,
+                    'grid h-9 w-9 place-items-center rounded-full border-2 font-display text-sm',
+                    'border-gold-300 bg-cherry-500 text-white lift' => $active,
+                    'border-gold-300 bg-gold-300 text-ink' => $done,
+                    'border-line-strong bg-panel text-muted' => ! $active && ! $done,
                 ])>@if ($done)<i data-lucide="check" class="h-4 w-4"></i>@else{{ $n }}@endif</span>
                 <span @class([
                     'sr-only font-display sm:not-sr-only',
-                    'text-slate-900' => $active,
-                    'text-slate-600' => ! $active,
+                    'text-heading' => $active,
+                    'text-muted' => ! $active,
                 ])>{{ $label }}{{ $done ? ' (done)' : '' }}</span>
                 @unless ($loop->last)
-                    <span aria-hidden="true" @class(['ml-1 h-1 w-5 sm:w-8', 'bg-grass-500' => $done, 'bg-slate-400' => ! $done])></span>
+                    <span aria-hidden="true" @class(['ml-1 h-0.5 w-5 sm:w-8', 'bg-gold-300' => $done, 'bg-line-strong' => ! $done])></span>
                 @endunless
             </li>
         @endforeach
     </ol>
-    <p class="mt-4 text-center text-sm font-bold text-slate-700 sm:hidden" aria-hidden="true">Step {{ $current }} of {{ count($steps) }}: {{ $steps[$current - 1] }}</p>
+    <p class="mt-4 text-center text-sm font-bold text-body sm:hidden" aria-hidden="true">Step {{ $current }} of {{ count($steps) }}: {{ $steps[$current - 1] }}</p>
 </div>

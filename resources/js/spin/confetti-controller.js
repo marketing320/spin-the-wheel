@@ -2,7 +2,7 @@ import confetti from 'canvas-confetti';
 
 const CELEBRATION_MS = 4000;
 const EMISSION_MS = 3200;
-const RAINBOW = ['#6366f1', '#ec4899', '#22d3ee', '#34d399', '#f59e0b', '#f43f5e'];
+const POSTER = ['#e3191f', '#3f86e6', '#f3cd86', '#ffffff', '#ff6b5e', '#ffd766'];
 const GOLD = ['#fde68a', '#f59e0b', '#fbbf24', '#fff7cd', '#ffd700'];
 
 // Particle counts are total budgets for the full celebration, not per burst.
@@ -91,7 +91,7 @@ export function fireConfetti(level = 'light', options = {}) {
 
     const currentGeneration = generation;
     const config = LEVELS[level] || LEVELS.light;
-    const colors = config.gold ? GOLD : RAINBOW;
+    const colors = config.gold ? GOLD : POSTER;
     const baseCount = Math.floor(config.particles / config.bursts);
     const remainder = config.particles % config.bursts;
 

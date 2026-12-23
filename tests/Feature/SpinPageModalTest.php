@@ -35,10 +35,10 @@ class SpinPageModalTest extends TestCase
         $response->assertOk();
         $response->assertSee('"geofenceEnabled":true', escape: false);
         $response->assertSee('id="location-modal"', escape: false);
-        $response->assertSee('z-[70] flex items-center justify-center bg-slate-900/50', escape: false);
-        $response->assertSee(asset('img/loc_pointer.png'), escape: false);
+        $response->assertSee('z-[70] flex items-center justify-center bg-night-950/75', escape: false);
+        $response->assertSee(asset('img/map-pin.svg'), escape: false);
         $response->assertSee('id="error-modal"', escape: false);
-        $response->assertSee('z-[80] hidden items-center justify-center bg-slate-900/50', escape: false);
+        $response->assertSee('z-[80] hidden items-center justify-center bg-night-950/75', escape: false);
         $response->assertSee('Try Again');
     }
 
@@ -54,7 +54,7 @@ class SpinPageModalTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('"geofenceEnabled":false', escape: false);
-        $response->assertSee('z-[70] hidden items-center justify-center bg-slate-900/50', escape: false);
+        $response->assertSee('z-[70] hidden items-center justify-center bg-night-950/75', escape: false);
     }
 
     public function test_start_endpoint_returns_the_no_prizes_runtime_error_contract(): void

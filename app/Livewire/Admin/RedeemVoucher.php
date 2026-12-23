@@ -53,7 +53,7 @@ class RedeemVoucher extends Component
             'voucher_id' => $voucher->id,
             'code' => $voucher->code,
             'prize_name' => $voucher->prize?->name,
-            'prize_image' => $voucher->prize?->imageUrl(),
+            'prize_image' => $voucher->prize?->pictureUrl(),
             'masked_email' => $masked['email'],
             'masked_full_name' => $masked['full_name'],
             'masked_phone' => $masked['phone'],
