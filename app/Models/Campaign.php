@@ -94,6 +94,18 @@ class Campaign extends Model
         return true;
     }
 
+    /** Whether the campaign is switched on but its start time is still ahead. */
+    public function isUpcoming(): bool
+    {
+        return $this->active && $this->status === self::STATUS_ACTIVE && (bool) $this->starts_at?->isFuture();
+    }
+
+    /** When set, vouchers all expire at the campaign's end, not hours after the win. */
+    public function vouchersExpireAtEnd(): bool
+    {
+        return $this->ends_at !== null && (bool) data_get($this->settings, 'vouchers_expire_at_end', false);
+    }
+
     /**
      * Resolve the single active campaign, if any.
      */

@@ -86,6 +86,12 @@
                     <div class="label">Phone</div>
                     <div class="text-sm font-semibold text-slate-800">{{ $pending['masked_phone'] ?? '—' }}</div>
                 </div>
+                @if ($pending['invoice_number'])
+                    <div>
+                        <div class="label">Invoice number</div>
+                        <div class="break-all font-mono text-base font-bold text-slate-900">{{ $pending['invoice_number'] }}</div>
+                    </div>
+                @endif
             </div>
 
             @unless ($pending['redeemable'])

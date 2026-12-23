@@ -38,6 +38,7 @@ class VoucherService
             return $existing;
         }
 
+        $campaign = $result->campaign;
         $hours = (int) ($prize->voucher_expiry_hours ?: Settings::get('redemption.voucher_expiry_hours', 24));
 
         return Voucher::create([
@@ -48,7 +49,9 @@ class VoucherService
             'code' => $this->generateUniqueCode(),
             'staff_redemption_reminder' => $prize->staff_redemption_reminder,
             'status' => Voucher::STATUS_PENDING,
-            'expires_at' => now()->addHours(max(1, $hours)),
+            'expires_at' => $campaign?->vouchersExpireAtEnd()
+                ? $campaign->ends_at
+                : now()->addHours(max(1, $hours)),
         ]);
     }
 

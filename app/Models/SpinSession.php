@@ -66,6 +66,11 @@ class SpinSession extends Model
         return $this->belongsTo(Prize::class);
     }
 
+    public function invoice(): HasOne
+    {
+        return $this->hasOne(SpinInvoice::class);
+    }
+
     public function result(): HasOne
     {
         return $this->hasOne(SpinResult::class);
@@ -74,6 +79,16 @@ class SpinSession extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_ACTIVE);
+    }
+
+    /** Admin search: player email, player name or invoice number. */
+    public function scopeMatching(Builder $query, string $term): Builder
+    {
+        return $query->where(fn (Builder $q) => $q
+            ->whereHas('player', fn ($p) => $p->where(fn ($w) => $w
+                ->where('email', 'like', "%{$term}%")
+                ->orWhere('display_name', 'like', "%{$term}%")))
+            ->orWhereHas('invoice', fn ($i) => $i->where('invoice_number', 'like', "%{$term}%")));
     }
 
     public function isActive(): bool

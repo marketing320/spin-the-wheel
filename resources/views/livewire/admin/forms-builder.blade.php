@@ -13,7 +13,7 @@
     @else
         <div class="glass mb-5 rounded-2xl p-4 text-sm text-slate-600">
             These fields appear on the player's <span class="text-slate-800">/player/form</span> page after email verification, and must be completed before spinning.
-            Supported types: text, email, phone, number, select, radio, checkbox, date and consent.
+            Supported types: text, email, phone, number, select, radio, checkbox, date, consent and invoice. An invoice field gives one spin per invoice number.
             A <span class="text-slate-800">consent</span> field renders as a required agreement checkbox the player must tick.
         </div>
 

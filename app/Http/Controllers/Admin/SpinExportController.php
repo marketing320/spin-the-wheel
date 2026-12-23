@@ -12,13 +12,8 @@ class SpinExportController extends Controller
     public function export(Request $request): StreamedResponse
     {
         $query = SpinSession::query()
-            ->with(['player:id,email,display_name', 'prize:id,name,rarity', 'campaign:id,name'])
-            ->when($request->filled('search'), function ($q) use ($request) {
-                $term = $request->string('search');
-                $q->whereHas('player', fn ($p) => $p->where(fn ($w) => $w
-                    ->where('email', 'like', "%{$term}%")
-                    ->orWhere('display_name', 'like', "%{$term}%")));
-            })
+            ->with(['player:id,email,display_name', 'prize:id,name,rarity', 'campaign:id,name', 'invoice'])
+            ->when($request->filled('search'), fn ($q) => $q->matching((string) $request->string('search')))
             ->when($request->filled('campaign_id'), fn ($q) => $q->where('campaign_id', $request->integer('campaign_id')))
             ->when($request->filled('prize_id'), fn ($q) => $q->where('prize_id', $request->integer('prize_id')))
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
@@ -28,7 +23,7 @@ class SpinExportController extends Controller
 
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['ID', 'Campaign', 'Email', 'Display name', 'Prize', 'Rarity', 'Status', 'Started at', 'Completed at']);
+            fputcsv($out, ['ID', 'Campaign', 'Email', 'Display name', 'Invoice', 'Prize', 'Rarity', 'Status', 'Started at', 'Completed at']);
 
             $query->chunk(500, function ($sessions) use ($out) {
                 foreach ($sessions as $s) {
@@ -37,6 +32,7 @@ class SpinExportController extends Controller
                         $s->campaign?->name,
                         $s->player?->email,
                         $s->player?->display_name,
+                        $s->invoice?->invoice_number,
                         $s->prize?->name,
                         $s->prize?->rarity,
                         $s->status,

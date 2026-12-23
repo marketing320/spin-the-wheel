@@ -66,14 +66,9 @@ class Spins extends Component
                 'player:id,email,display_name',
                 'prize:id,name,rarity',
                 'campaign:id,name',
+                'invoice',
             ])
-            ->when($this->search, fn ($q) => $q->whereHas(
-                'player',
-                // Group the OR so it stays inside the relationship correlation.
-                fn ($p) => $p->where(fn ($w) => $w
-                    ->where('email', 'like', "%{$this->search}%")
-                    ->orWhere('display_name', 'like', "%{$this->search}%"))
-            ))
+            ->when($this->search, fn ($q) => $q->matching($this->search))
             ->when($this->campaignId, fn ($q) => $q->where('campaign_id', $this->campaignId))
             ->when($this->prizeId, fn ($q) => $q->where('prize_id', $this->prizeId))
             ->when($this->status, fn ($q) => $q->where('status', $this->status))

@@ -49,12 +49,13 @@ class SpinController extends Controller
 
         abort_if($spin->player_id !== $player->id, 403);
 
-        $spin->load(['prize', 'campaign', 'result.voucher']);
+        $spin->load(['prize', 'campaign', 'result.voucher', 'invoice']);
 
         return view('result', [
             'spin' => $spin,
             'prize' => $spin->prize,
             'voucher' => $spin->result?->voucher,
+            'invoice' => $spin->invoice?->invoice_number,
         ]);
     }
 }

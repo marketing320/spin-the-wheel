@@ -10,9 +10,13 @@ class FormField extends Model
 {
     use HasFactory;
 
+    /** One spin per invoice; see App\Services\InvoiceService. */
+    public const TYPE_INVOICE = 'invoice';
+
     public const TYPES = [
         'text', 'email', 'phone', 'number',
         'select', 'radio', 'checkbox', 'date', 'consent',
+        self::TYPE_INVOICE,
     ];
 
     /** Types that carry a list of options. */

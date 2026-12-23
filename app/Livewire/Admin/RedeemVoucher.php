@@ -57,6 +57,7 @@ class RedeemVoucher extends Component
             'masked_email' => $masked['email'],
             'masked_full_name' => $masked['full_name'],
             'masked_phone' => $masked['phone'],
+            'invoice_number' => $voucher->spinResult?->spinSession?->invoice?->invoice_number,
             'expires_at' => $voucher->expires_at->toIso8601String(),
             'expires_at_human' => $voucher->expires_at->format('M j, Y g:i A'),
             'redeemable' => $voucher->isRedeemable(),

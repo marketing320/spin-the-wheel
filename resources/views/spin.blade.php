@@ -16,6 +16,7 @@
                 'active' => route('spin.active'),
                 'complete' => route('spin.complete', ['spin' => 'SPIN_ID']),
                 'result' => url('/result/SPIN_ID'),
+                'form' => route('player.form'),
             ],
         ];
     @endphp
@@ -28,6 +29,9 @@
             @unless ($eligibility['eligible'])
                 <div class="notice-warn">
                     {{ $eligibility['message'] }}
+                    @if ($eligibility['reason'] === 'invoice_required')
+                        <a href="{{ route('player.form') }}" class="btn-primary mt-3 w-full">Enter invoice number</a>
+                    @endif
                 </div>
             @endunless
         </div>

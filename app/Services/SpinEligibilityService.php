@@ -16,6 +16,8 @@ use Illuminate\Support\Carbon;
  */
 class SpinEligibilityService
 {
+    public function __construct(protected InvoiceService $invoices) {}
+
     /**
      * @return array{eligible: bool, reason: ?string, message: ?string, next_available_at: ?string}
      */
@@ -33,6 +35,14 @@ class SpinEligibilityService
             return $this->blocked('form_incomplete', 'Please complete the registration form before spinning.');
         }
 
+        if ($campaign->isUpcoming()) {
+            return $this->blocked(
+                'campaign_closed',
+                "You're registered! Spinning opens on {$campaign->starts_at->format('j M Y, g:i A')}.",
+                $campaign->starts_at
+            );
+        }
+
         if (! $campaign->isPlayable()) {
             return $this->blocked('campaign_closed', 'This campaign is not currently accepting spins.');
         }
@@ -42,6 +52,12 @@ class SpinEligibilityService
 
             if ($verdict !== null) {
                 return $verdict;
+            }
+        }
+
+        if ($field = $this->invoices->fieldFor($campaign)) {
+            if ($this->invoices->pendingFor($player, $campaign, $field) === null) {
+                return $this->blocked('invoice_required', 'Enter a new invoice number to spin.');
             }
         }
 

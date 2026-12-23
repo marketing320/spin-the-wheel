@@ -186,7 +186,8 @@ prize / celebration images).
 
 ```bash
 docker compose logs -f app          # tail app logs (LOG_CHANNEL=stderr)
-docker compose exec app php artisan db:seed --force   # optional demo data
+docker compose exec app php artisan db:seed --force   # demo data, resets logins; not for a live site
+docker compose exec app php artisan db:seed --class=TechResetRoadshowSeeder --force   # roadshow event, safe on a live site
 docker compose exec app php artisan tinker
 docker compose down                 # stop (volumes/data preserved)
 git pull && docker compose up -d --build   # deploy an update (re-migrates automatically)

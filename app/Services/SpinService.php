@@ -31,6 +31,7 @@ class SpinService
         protected PrizeSelectionService $prizes,
         protected WheelAnimationService $animation,
         protected VoucherService $vouchers,
+        protected InvoiceService $invoices,
     ) {}
 
     /**
@@ -122,6 +123,8 @@ class SpinService
                     'active_guard' => SpinSession::GUARD_ON,
                 ]);
                 $session->save();
+
+                $this->invoices->spend($player, $campaign, $session);
 
                 // Server-authoritative prize selection + inventory reservation.
                 $prize = $this->prizes->selectAndReserve($campaign, $lockedPrizes);

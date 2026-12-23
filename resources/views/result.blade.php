@@ -31,6 +31,10 @@
                             {{ $prize->redemption_message }}
                         </div>
                     @endif
+
+                    @if ($invoice)
+                        <p class="mt-4 text-base text-slate-700">Invoice number: <span class="break-all font-bold text-slate-900">{{ $invoice }}</span></p>
+                    @endif
             @else
                 <div class="p-5 sm:p-7">
                     <i data-lucide="frown" class="mx-auto h-16 w-16 text-slate-500"></i>
@@ -40,6 +44,9 @@
 
                     <div class="mt-7 flex flex-col gap-4">
                         <a href="{{ route('player.prizes') }}" wire:navigate class="btn-primary w-full"><i data-lucide="gift" class="h-4 w-4"></i> My prizes</a>
+                        @if ($invoice)
+                            <a href="{{ route('player.form') }}" wire:navigate class="btn-ghost w-full">Spin with another invoice</a>
+                        @endif
                         <a href="{{ route('home') }}" wire:navigate class="btn-ghost w-full">Back to home</a>
                         <a href="{{ route('live-view') }}" target="_blank" class="inline-flex min-h-11 items-center justify-center gap-2 text-sm font-bold text-slate-700 hover:text-slate-900">Watch the live screen <i data-lucide="tv" class="h-4 w-4"></i></a>
                     </div>

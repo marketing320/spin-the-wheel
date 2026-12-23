@@ -45,7 +45,7 @@
                                colors="primary:#aa59d9,secondary:#ffd646,tertiary:#0e75bc,quaternary:#eb242a"
                                style="width:86%;height:86%"></lord-icon>
                 </span>
-                <p class="live-cta-text min-w-0 font-display font-bold uppercase">Spin &amp; win!<br>Win exclusive prizes worth up to RM200!</p>
+                <p class="live-cta-text min-w-0 font-display font-bold uppercase">Spin &amp; win!<br>Win exclusive prizes!</p>
             </div>
         </div>
     @endif

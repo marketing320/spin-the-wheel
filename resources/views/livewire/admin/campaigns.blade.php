@@ -101,6 +101,10 @@
                 </div>
             </div>
             <label class="flex items-center gap-2 text-sm text-slate-600">
+                <input type="checkbox" wire:model="vouchers_expire_at_end" class="h-4 w-4 rounded accent-brand-500">
+                Vouchers stay valid until the campaign ends
+            </label>
+            <label class="flex items-center gap-2 text-sm text-slate-600">
                 <input type="checkbox" wire:model="active" class="h-4 w-4 rounded accent-brand-500">
                 Make this the active campaign
             </label>

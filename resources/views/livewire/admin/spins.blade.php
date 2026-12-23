@@ -47,6 +47,7 @@
                         <th class="px-4 py-3">ID</th>
                         <th class="px-4 py-3">Campaign</th>
                         <th class="px-4 py-3">Player</th>
+                        <th class="px-4 py-3">Invoice</th>
                         <th class="px-4 py-3">Prize</th>
                         <th class="px-4 py-3">Status</th>
                         <th class="px-4 py-3">Started</th>
@@ -64,6 +65,7 @@
                                     <div class="text-xs text-slate-600">{{ $spin->player->display_name }}</div>
                                 @endif
                             </td>
+                            <td class="px-4 py-3 font-mono text-xs text-slate-900">{{ $spin->invoice?->invoice_number ?? '—' }}</td>
                             <td class="px-4 py-3">
                                 @if ($spin->prize)
                                     <div class="flex items-center gap-2">
@@ -91,7 +93,7 @@
                             <td class="px-4 py-3 text-xs text-slate-600">{{ $spin->completed_at?->format('M j, Y H:i') ?? '—' }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="px-4 py-10 text-center text-slate-600">No spins match your filters.</td></tr>
+                        <tr><td colspan="8" class="px-4 py-10 text-center text-slate-600">No spins match your filters.</td></tr>
                     @endforelse
                 </tbody>
             </table>

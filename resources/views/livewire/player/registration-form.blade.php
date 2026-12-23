@@ -27,7 +27,7 @@
                         @unless ($field->field_type === 'consent')
                             <label class="label" for="f-{{ $key }}">
                                 {{ $field->label }}
-                                @if ($field->is_required)<span class="text-rose-700" aria-hidden="true">*</span><span class="sr-only">(required)</span>@endif
+                                @if ($field->is_required || $field->field_type === 'invoice')<span class="text-rose-700" aria-hidden="true">*</span><span class="sr-only">(required)</span>@endif
                             </label>
                         @endunless
 
@@ -98,6 +98,8 @@
                         @enderror
                     </div>
                 @endforeach
+
+                @error('form') <p role="alert" class="field-error">{{ $message }}</p> @enderror
 
                 <button type="submit" class="btn-primary w-full" wire:loading.attr="disabled">
                     <span wire:loading.remove wire:target="submit">Save & continue <i data-lucide="arrow-right" class="inline-block h-4 w-4 align-middle"></i></span>

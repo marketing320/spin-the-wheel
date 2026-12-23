@@ -8,6 +8,7 @@ use App\Models\GeofenceLog;
 use App\Models\Player;
 use App\Models\PlayerFormResponse;
 use App\Models\Prize;
+use App\Models\SpinInvoice;
 use App\Models\SpinQueueEntry;
 use App\Models\SpinResult;
 use App\Models\SpinSession;
@@ -50,6 +51,7 @@ class CampaignResetService
             $stats = [
                 'vouchers' => Voucher::query()->delete(),
                 'spin_results' => SpinResult::query()->delete(),
+                'spin_invoices' => SpinInvoice::query()->delete(),
                 'spin_sessions' => SpinSession::query()->delete(),
                 'queue_entries' => SpinQueueEntry::query()->delete(),
                 'geofence_logs' => GeofenceLog::query()->delete(),

@@ -75,6 +75,7 @@ const EXPECTED_ELIGIBILITY_REASONS = new Set([
     'max_per_campaign',
     'max_per_day',
     'cooldown',
+    'invoice_required',
 ]);
 
 export function initPlayerPage() {
@@ -216,6 +217,13 @@ export function initPlayerPage() {
                 const notice = document.createElement('div');
                 notice.className = 'notice-warn';
                 notice.textContent = eligibility.message;
+                if (eligibility.reason === 'invoice_required') {
+                    const link = document.createElement('a');
+                    link.href = config.routes.form;
+                    link.className = 'btn-primary mt-3 w-full';
+                    link.textContent = 'Enter invoice number';
+                    notice.append(link);
+                }
                 banner.replaceChildren(notice);
             }
             setHint('');
@@ -396,6 +404,11 @@ export function initPlayerPage() {
             if (remaining <= 0) {
                 countdown.textContent = 'Expired';
                 stopVoucherCountdown();
+                return;
+            }
+            const days = Math.floor(remaining / 86_400_000);
+            if (days >= 1) {
+                countdown.textContent = `${days}d ${Math.floor((remaining % 86_400_000) / 3_600_000)}h`;
                 return;
             }
             const h = Math.floor(remaining / 3_600_000);

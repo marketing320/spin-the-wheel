@@ -23,7 +23,7 @@
             {{-- Hero: the real wheel, with the campaign's own prizes. --}}
             <div class="mx-auto max-w-3xl text-center">
                 <span class="pill border-2 border-slate-900 bg-grass-500 font-display uppercase text-slate-900 pixel-shadow">
-                    <span class="inline-block h-2 w-2 bg-slate-900"></span> Now live
+                    <span class="inline-block h-2 w-2 bg-slate-900"></span> {{ $campaign->isUpcoming() ? 'Starts '.$campaign->starts_at->format('j M') : ($campaign->isPlayable() ? 'Now live' : 'Ended') }}
                 </span>
 
                 <div class="mt-5">
@@ -31,6 +31,9 @@
                 </div>
 
                 <p class="mx-auto mt-3 max-w-xl text-lg font-semibold text-slate-700">{{ $tagline }}</p>
+                @if ($campaign->starts_at && $campaign->ends_at)
+                    <p class="mt-1 text-base font-bold text-slate-900">{{ $campaign->starts_at->format('j M Y') }} – {{ $campaign->ends_at->format('j M Y') }}</p>
+                @endif
 
                 @if ($prizes->isNotEmpty())
                     <div class="relative isolate mx-auto mt-10 aspect-square w-[min(74vw,38vh,24rem)] min-w-56" aria-hidden="true">
