@@ -4,7 +4,13 @@
 @source '../../storage/framework/views/*.php';
 @source '../views';
 
-@theme {
+/* The UI is light-only (big screens are dark by design, not by OS preference),
+   so `dark:` utilities in vendor views such as pagination must never apply. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* `static`: accents are also picked at runtime (live-view banner colour), so
+   Tailwind must emit every variable even when no class uses it. */
+@theme static {
     /* Body font (readable) and display font (arcade / pixel, headings + buttons). */
     --font-sans: 'Nunito', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     --font-display: 'Press Start 2P', 'Nunito', ui-sans-serif, system-ui, sans-serif;
@@ -38,6 +44,15 @@
     --color-bubble-500: #e84f97;
 
     --color-ink: #0f172a;
+
+    /* Brand red, a hair darker, so white button text passes 4.5:1. */
+    --color-cherry-action: #e01f25;
+
+    /* Dark arcade stage (big screens). */
+    --color-stage-900: #0b1030;
+    --color-stage-800: #141b45;
+    --color-stage-700: #212a63;
+    --color-stage-300: #b4bfe8;
 }
 
 @layer base {
@@ -55,7 +70,26 @@
 
     /* Player-facing pages (landing, register, spin, result, my-prizes, ...). */
     .player-surface {
-        background: #faf0e6;
+        background-color: #faf0e6;
+        background-image: conic-gradient(from 270deg at 4px 4px, #f1e1d0 90deg, transparent 0);
+        background-size: 28px 28px;
+    }
+
+    /* Event screens: dark arcade stage with the same pixel texture. */
+    .live-surface {
+        background-color: var(--color-stage-900);
+        background-image: conic-gradient(from 270deg at 4px 4px, #19215a 90deg, transparent 0);
+        background-size: 36px 36px;
+        color: #ffffff;
+    }
+
+    :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+        outline: 3px solid var(--color-brand-500);
+        outline-offset: 3px;
+    }
+
+    .live-surface :where(a, button):focus-visible {
+        outline-color: var(--color-sun-500);
     }
 
     h1, h2, h3, h4, h5, h6 {
@@ -69,21 +103,21 @@
     /* Signature pixel/arcade panel: white with a bold ink border + hard shadow. */
     .card {
         background: #ffffff;
-        @apply rounded-2xl border-[3px] border-slate-900 p-6 sm:p-8;
+        @apply rounded-2xl border-[3px] border-slate-900 p-5 sm:p-8;
         box-shadow: 5px 5px 0 0 var(--color-ink);
     }
 
     /* Lighter secondary panel (tables, sub-panels). */
     .glass {
         background: #ffffff;
-        @apply rounded-2xl border-2 border-slate-200 shadow-sm;
+        @apply rounded-2xl border-2 border-slate-300;
     }
 
     .btn-primary {
         font-family: var(--font-display);
-        @apply inline-flex items-center justify-center gap-2 rounded-xl border-[3px] border-slate-900 bg-cherry-500
-            px-5 py-3 text-white transition hover:bg-cherry-600 focus:outline-none focus:ring-2 focus:ring-cherry-300
-            disabled:cursor-not-allowed disabled:opacity-50;
+        @apply inline-flex items-center justify-center gap-2 rounded-xl border-[3px] border-slate-900 bg-cherry-action
+            px-5 py-3 text-center leading-normal text-white transition hover:bg-cherry-600
+            disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-600;
         box-shadow: 4px 4px 0 0 var(--color-ink);
     }
 
@@ -95,7 +129,7 @@
     .btn-ghost {
         font-family: var(--font-display);
         @apply inline-flex items-center justify-center gap-2 rounded-xl border-[3px] border-slate-900 bg-white
-            px-5 py-3 text-slate-900 transition hover:bg-slate-100 disabled:opacity-50;
+            px-5 py-3 text-center leading-normal text-slate-900 transition hover:bg-slate-100 disabled:opacity-50;
         box-shadow: 4px 4px 0 0 var(--color-ink);
     }
 
@@ -127,12 +161,88 @@
     }
 
     .field {
-        @apply w-full rounded-lg border-2 border-slate-300 bg-white px-4 py-3 text-slate-900
-            placeholder-slate-400 transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200;
+        @apply w-full rounded-lg border-2 border-slate-400 bg-white px-4 py-3 text-slate-900
+            placeholder-slate-500 transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200;
     }
 
     .label {
         @apply mb-1.5 block text-sm font-semibold text-slate-700;
+    }
+
+    .field[aria-invalid='true'] {
+        @apply border-rose-700;
+    }
+
+    .field-error {
+        @apply mt-1.5 text-sm font-semibold text-rose-700;
+    }
+
+    .notice-warn {
+        @apply rounded-xl border-2 border-amber-500 bg-amber-50 px-4 py-3 text-base font-bold text-amber-900;
+    }
+
+    /* Display text that shrinks so its longest word always fits the box.
+       Set --chars to the longest word's length (Press Start 2P is 1em/char). */
+    .fit-box {
+        container-type: inline-size;
+        width: 100%;
+    }
+
+    .fit-text {
+        font-family: var(--font-display);
+        font-size: clamp(var(--fit-min, .75rem), calc(100cqw / (var(--chars, 10) + .5)), var(--fit-max, 2.25rem));
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+        text-wrap: balance;
+    }
+
+    /* Flat sunburst (hard colour stops) behind a won prize. */
+    .win-burst {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        background: var(--burst-a, var(--color-sun-500));
+    }
+
+    .win-burst::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        top: 50%;
+        left: 50%;
+        width: 200vmax;
+        height: 200vmax;
+        margin: -100vmax 0 0 -100vmax;
+        background: repeating-conic-gradient(var(--burst-b, #ffdb63) 0 15deg, transparent 0 30deg);
+        animation: burst-turn 40s linear infinite;
+    }
+
+    /* Voucher drawn as a tear-off ticket. */
+    .ticket {
+        @apply rounded-xl border-[3px] border-dashed border-slate-900 bg-white p-4;
+    }
+
+    /* Admin works all day in dense tables: keep pixel type for titles only. */
+    .admin-surface :is(.btn-primary, .btn-ghost) {
+        font-family: var(--font-sans);
+        font-weight: 800;
+        border-width: 2px;
+        box-shadow: 3px 3px 0 0 var(--color-ink);
+    }
+
+    .admin-surface :is(.btn-primary, .btn-ghost):active:not(:disabled) {
+        box-shadow: 1px 1px 0 0 var(--color-ink);
+    }
+
+    .row-action {
+        @apply inline-flex min-h-9 items-center rounded-lg px-2.5 text-sm font-bold transition hover:bg-slate-200;
+    }
+
+    .stage-panel {
+        background: var(--color-stage-800);
+        border: 3px solid #ffffff;
+        border-radius: 1rem;
+        box-shadow: 5px 5px 0 0 var(--color-brand-500);
     }
 
     .pill {
@@ -157,6 +267,18 @@
         image-rendering: pixelated;
         image-rendering: crisp-edges;
     }
+}
+
+@keyframes burst-turn {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes wheel-idle {
+    to { transform: rotate(360deg); }
+}
+
+.animate-wheel-idle {
+    animation: wheel-idle 48s linear infinite;
 }
 
 @keyframes float-slow {
@@ -332,4 +454,78 @@
 
 .arcade-swal .swal-confirm-danger:hover {
     background: var(--color-cherry-600);
+}
+
+/* Honour reduced motion everywhere. The wheel itself is driven by JS from
+   server time, so spins stay in sync; only decorative motion stops. */
+@media (prefers-reduced-motion: reduce) {
+    .win-burst::before,
+    .animate-wheel-idle,
+    .animate-pulse-glow,
+    .animate-float-slow,
+    .animate-cta-pop-in,
+    .animate-ping {
+        animation: none;
+    }
+}
+
+/* Event-screen stage (components/live/stage.blade.php).
+   Portrait: LED panels, sized from the panel width. */
+.live-stage {
+    --u: clamp(12px, min(4.1vw, 1.7vh), 40px);
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--u) * .9);
+    padding: var(--u);
+}
+
+.live-stage > :not(.live-wheel) { width: 100%; flex-shrink: 0; }
+.live-logo { height: calc(var(--u) * 2); }
+.live-small { font-size: calc(var(--u) * .95); }
+.live-player { min-height: 1.5em; margin-bottom: .5em; font-size: calc(var(--u) * 1.05); line-height: 1.5; text-align: center; }
+.live-chip { width: calc(var(--u) * 4); height: calc(var(--u) * 4); }
+.live-prize-name { --fit-max: calc(var(--u) * 1.5); min-height: 2.7em; }
+.live-cta-icon { width: calc(var(--u) * 5); height: calc(var(--u) * 5); }
+.live-cta-text { font-size: calc(var(--u) * .95); line-height: 1.6; }
+.live-wheel { width: min(90vw, 44vh); flex-shrink: 0; margin-top: calc(var(--u) * 1.6); }
+.live-stage > .live-queue { flex-shrink: 1; width: calc(100% - 6px); margin-right: 6px; padding: var(--u); }
+.live-queue-list { font-size: calc(var(--u) * 1.15); }
+
+/* Wide LED panel: two queue columns, so the wheel can stay large. */
+@media (orientation: portrait) and (min-width: 560px) {
+    .live-wheel { width: min(90vw, 39vh); }
+    .live-player:empty { display: none; }
+    .live-queue-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+    .live-queue-list > * { margin: 0; }
+}
+
+/* Landscape: TV or projector. Wheel left, details stacked on the right. */
+@media (orientation: landscape) {
+    /* live-view.js toggles .hidden for the /front-view slideshow. */
+    .live-stage:not(.hidden) { display: grid; }
+
+    .live-stage {
+        --u: clamp(11px, min(2.1vh, 1.2vw), 48px);
+        grid-template-columns: auto minmax(0, 1fr);
+        /* The outer 1fr rows centre the details and absorb the wheel's height. */
+        grid-template-rows: minmax(0, 1fr) auto auto auto minmax(0, auto) minmax(0, 1fr);
+        grid-template-areas: 'wheel .' 'wheel brand' 'wheel cta' 'wheel now' 'wheel queue' 'wheel .';
+        align-items: start;
+        justify-content: stretch;
+        gap: calc(var(--u) * 1.2) calc(var(--u) * 3);
+        padding: calc(var(--u) * 1) calc(var(--u) * 2.5);
+    }
+
+    .live-brand { grid-area: brand; }
+    .live-cta { grid-area: cta; }
+    .live-now { grid-area: now; }
+    .live-wheel { grid-area: wheel; align-self: center; width: min(84vh, 54vw); margin-top: 38px; }
+    .live-stage > .live-queue { grid-area: queue; max-height: 100%; }
+    .live-logo { height: calc(var(--u) * 2.6); }
+    .live-player { font-size: calc(var(--u) * 1.5); text-align: left; }
+    .live-chip { width: calc(var(--u) * 6); height: calc(var(--u) * 6); }
+    .live-prize-name { --fit-max: calc(var(--u) * 2.2); }
+    .live-cta-icon { width: calc(var(--u) * 6.5); height: calc(var(--u) * 6.5); }
+    .live-cta-text { font-size: calc(var(--u) * 1.35); }
 }

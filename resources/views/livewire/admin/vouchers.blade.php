@@ -1,6 +1,6 @@
 <div>
     <x-admin.page-header title="Vouchers" subtitle="Issued voucher codes, redemption history, and expired-stock rotation.">
-        <input type="search" wire:model.live.debounce.400ms="search" placeholder="Search code, prize or customer…" class="field !py-2 text-sm sm:w-64">
+        <input type="search" wire:model.live.debounce.400ms="search" aria-label="Search vouchers" placeholder="Search code, prize or customer…" class="field !py-2 text-sm sm:w-64">
         @if ($isAdmin)
             @if ($counts['expired'] > 0)
                 <button wire:click="rotateAllExpired"
@@ -30,10 +30,10 @@
     @endphp
     <div class="mb-4 flex flex-wrap gap-2">
         @foreach ($tabs as $key => $label)
-            <button wire:click="setFilter('{{ $key }}')" @class([
-                'inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition',
-                'bg-brand-50 text-brand-700 ring-1 ring-brand-200' => $filter === $key,
-                'text-slate-600 hover:bg-slate-100' => $filter !== $key,
+            <button wire:click="setFilter('{{ $key }}')" aria-pressed="{{ $filter === $key ? 'true' : 'false' }}" @class([
+                'inline-flex min-h-10 items-center gap-2 rounded-lg border-2 px-3 py-1.5 text-sm font-bold transition-colors',
+                'border-slate-900 bg-brand-500 text-white shadow-[3px_3px_0_0_#0f172a]' => $filter === $key,
+                'border-slate-300 bg-white text-slate-700 hover:border-slate-900' => $filter !== $key,
             ])>
                 {{ $label }}
                 <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{{ $counts[$key] }}</span>
@@ -44,7 +44,7 @@
     <div class="glass overflow-hidden rounded-2xl">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
-                <thead class="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+                <thead class="border-b border-slate-200 text-xs text-slate-600">
                     <tr>
                         <th class="px-4 py-3">Code</th>
                         <th class="px-4 py-3">Prize</th>
@@ -63,14 +63,14 @@
                             $name = $isAdmin ? $v->player?->display_name : \App\Support\PrivacyMask::reveal3($v->player?->display_name);
                         @endphp
                         <tr class="hover:bg-slate-100">
-                            <td class="px-4 py-3 font-display tracking-widest text-slate-900">{{ $v->code }}</td>
+                            <td class="px-4 py-3 font-mono text-base font-bold tracking-wider whitespace-nowrap text-slate-900">{{ $v->code }}</td>
                             <td class="px-4 py-3">
                                 <div class="font-semibold text-slate-900">{{ $v->prize?->name ?? '—' }}</div>
-                                <div class="text-xs text-slate-500">{{ ucfirst($v->prize?->rarity ?? '') }}</div>
+                                <div class="text-xs text-slate-600">{{ ucfirst($v->prize?->rarity ?? '') }}</div>
                             </td>
                             <td class="px-4 py-3">
                                 <div class="text-slate-800">{{ $email ?: '—' }}</div>
-                                @if ($name)<div class="text-xs text-slate-500">{{ $name }}</div>@endif
+                                @if ($name)<div class="text-xs text-slate-600">{{ $name }}</div>@endif
                             </td>
                             <td class="px-4 py-3">
                                 @switch($status)
@@ -87,8 +87,8 @@
                                         <span class="pill bg-amber-50 text-amber-800 ring-1 ring-amber-300">Active</span>
                                 @endswitch
                             </td>
-                            <td class="px-4 py-3 text-xs text-slate-500">{{ $v->expires_at?->format('M j, Y g:i A') ?? '—' }}</td>
-                            <td class="px-4 py-3 text-xs text-slate-500">
+                            <td class="px-4 py-3 text-xs text-slate-600">{{ $v->expires_at?->format('M j, Y g:i A') ?? '—' }}</td>
+                            <td class="px-4 py-3 text-xs text-slate-600">
                                 @if ($v->redeemed_at)
                                     <div class="text-slate-700">{{ $v->redeemed_at->format('M j, Y g:i A') }}</div>
                                     <div>by {{ $v->redeemedByUser?->name ?? 'Unknown' }}</div>
@@ -105,18 +105,18 @@
                                                     data-swal-confirm="Rotate voucher {{ $v->code }} back onto the wheel? Its prize stock and odds will be restored."
                                                     data-swal-confirm-button="Rotate"
                                                     data-swal-confirm-tone="primary"
-                                                    class="text-xs font-semibold text-indigo-700 hover:text-indigo-800">
+                                                    class="row-action text-indigo-700 hover:text-indigo-800">
                                                 Rotate to wheel
                                             </button>
                                         @else
-                                            <span class="text-xs text-slate-400">—</span>
+                                            <span class="text-xs text-slate-600">—</span>
                                         @endif
                                     </div>
                                 </td>
                             @endif
                         </tr>
                     @empty
-                        <tr><td colspan="{{ $isAdmin ? 7 : 6 }}" class="px-4 py-10 text-center text-slate-500">No vouchers found.</td></tr>
+                        <tr><td colspan="{{ $isAdmin ? 7 : 6 }}" class="px-4 py-10 text-center text-slate-600">No vouchers found.</td></tr>
                     @endforelse
                 </tbody>
             </table>

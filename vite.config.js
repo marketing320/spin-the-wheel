@@ -12,6 +12,7 @@ export default defineConfig({
                 'resources/js/spin/spin-page.js',
                 'resources/js/spin/live-view.js',
                 'resources/js/admin/redeem-scanner.js',
+                'resources/js/admin/wheel-preview.js',
             ],
             refresh: true,
         }),

@@ -1,3 +1,5 @@
+const UNLOCK_TIMEOUT_MS = 1000;
+
 /** Keeps the spin soundtrack aligned to the server spin timeline. */
 export class SpinAudio {
     constructor(url, { onBlocked } = {}) {
@@ -10,11 +12,16 @@ export class SpinAudio {
         if (!this.audio) return false;
         try {
             this.audio.muted = true;
-            await this.audio.play();
+            // play() waits for the file to download. Never let a slow or stalled
+            // download hold up the spin that is waiting on this unlock.
+            const ready = await Promise.race([
+                this.audio.play().then(() => true),
+                new Promise((resolve) => setTimeout(() => resolve(false), UNLOCK_TIMEOUT_MS)),
+            ]);
             this.audio.pause();
             this.audio.currentTime = 0;
             this.audio.muted = false;
-            return true;
+            return ready;
         } catch (error) {
             this.audio.muted = false;
             this.onBlocked?.(error);

@@ -52,24 +52,24 @@
         <div class="glass overflow-hidden rounded-2xl">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
-                    <thead class="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+                    <thead class="border-b-2 border-slate-300 bg-slate-50 text-sm text-slate-700">
                         <tr>
                             <th class="px-4 py-3">Color</th>
                             @foreach ([
                                 'name' => 'Name',
                                 'rarity' => 'Rarity',
                                 'type' => 'Type',
-                                'odds' => 'Odds',
+                                'odds' => $campaign->prize_mode === \App\Models\Campaign::MODE_STRICT ? 'Win chance' : 'Weight',
                                 'stock' => 'Stock',
                                 'is_active' => 'Active',
                             ] as $field => $label)
                                 <th class="px-4 py-3">
-                                    <button type="button" wire:click="sortBy('{{ $field }}')" class="inline-flex items-center gap-1 uppercase tracking-wider text-slate-500 hover:text-slate-900">
+                                    <button type="button" wire:click="sortBy('{{ $field }}')" class="inline-flex items-center min-h-8 gap-1 font-bold text-slate-700 hover:text-slate-900">
                                         {{ $label }}
                                         @if ($sortField === $field)
                                             <i data-lucide="{{ $sortDirection === 'asc' ? 'chevron-up' : 'chevron-down' }}" class="h-3.5 w-3.5 text-brand-600"></i>
                                         @else
-                                            <i data-lucide="chevrons-up-down" class="h-3.5 w-3.5 text-slate-300"></i>
+                                            <i data-lucide="chevrons-up-down" class="h-3.5 w-3.5 text-slate-600"></i>
                                         @endif
                                     </button>
                                 </th>
@@ -81,7 +81,7 @@
                         @forelse ($prizes as $prize)
                             <tr class="hover:bg-slate-100">
                                 <td class="px-4 py-3">
-                                    <div class="h-6 w-6 rounded-full ring-1 ring-slate-200" style="background-color: {{ $prize->displayColor() }}"></div>
+                                    <div class="h-7 w-7 rounded-md border-2 border-slate-900" style="background-color: {{ $prize->displayColor() }}"></div>
                                 </td>
                                 <td class="px-4 py-3">
                                     <div class="flex items-center gap-3">
@@ -108,14 +108,15 @@
                                                 $wire.updateOdds({{ $prize->id }}, this.value);
                                             },
                                          }">
-                                        <span x-show="!editing" @click="editing = true" class="cursor-pointer rounded px-1.5 py-0.5 hover:bg-slate-200" title="Click to edit">
+                                        <button type="button" x-show="!editing" @click="editing = true" class="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 font-bold text-slate-900 hover:bg-slate-200" aria-label="Edit odds for {{ $prize->name }}">
                                             @if ($campaign->prize_mode === \App\Models\Campaign::MODE_STRICT)
                                                 {{ $prize->win_percentage !== null ? rtrim(rtrim(number_format((float) $prize->win_percentage, 2), '0'), '.') . '%' : '—' }}
                                             @else
-                                                w:{{ $prize->weight ?? 0 }}
+                                                {{ $prize->weight ?? 0 }}
                                             @endif
-                                        </span>
-                                        <input x-show="editing" x-cloak
+                                            <i data-lucide="pencil" class="h-3.5 w-3.5 text-slate-600"></i>
+                                        </button>
+                                        <input x-show="editing" x-cloak aria-label="Odds for {{ $prize->name }}"
                                                x-ref="input"
                                                x-model.number="value"
                                                x-init="$watch('editing', (v) => v && $nextTick(() => $refs.input.focus()))"
@@ -133,30 +134,30 @@
                                     @if ($prize->inventory_enabled)
                                         {{ $prize->inventory_quantity ?? 0 }}
                                     @else
-                                        ∞
+                                        <span aria-hidden="true">∞</span><span class="sr-only">Unlimited</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3">
                                     @if ($prize->is_active)
-                                        <span class="inline-block h-2.5 w-2.5 rounded-full bg-emerald-400" title="Active"></span>
+                                        <span class="pill bg-emerald-50 text-emerald-800 ring-1 ring-emerald-300">Active</span>
                                     @else
-                                        <span class="inline-block h-2.5 w-2.5 rounded-full bg-slate-500" title="Inactive"></span>
+                                        <span class="pill bg-slate-100 text-slate-700">Off</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3">
-                                    <div class="flex items-center justify-end gap-2">
-                                        <button wire:click="edit({{ $prize->id }})" class="text-xs font-semibold text-brand-700 hover:text-brand-600">Edit</button>
-                                        <button wire:click="duplicate({{ $prize->id }})" class="text-xs font-semibold text-slate-600 hover:text-slate-900">Duplicate</button>
+                                    <div class="flex items-center justify-end gap-1">
+                                        <button wire:click="edit({{ $prize->id }})" class="row-action text-brand-700 hover:text-brand-600">Edit</button>
+                                        <button wire:click="duplicate({{ $prize->id }})" class="row-action text-slate-600 hover:text-slate-900">Duplicate</button>
                                         <button wire:click="delete({{ $prize->id }})"
                                                 data-swal-confirm-title="Delete prize?"
                                                 data-swal-confirm="Delete this prize? This cannot be undone."
                                                 data-swal-confirm-button="Delete"
-                                                class="text-xs font-semibold text-rose-700 hover:text-rose-800">Delete</button>
+                                                class="row-action text-rose-700 hover:text-rose-800">Delete</button>
                                     </div>
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="8" class="px-4 py-10 text-center text-slate-500">No prizes yet. Add your first one!</td></tr>
+                            <tr><td colspan="8" class="px-4 py-10 text-center text-slate-600">No prizes yet. Add your first one!</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -167,97 +168,97 @@
     <x-admin.modal :show="$showModal" :title="$editingId ? 'Edit prize' : 'New prize'">
         <form wire:submit="save" class="space-y-4">
             <div>
-                <label class="label">Name</label>
-                <input type="text" wire:model="name" class="field">
-                @error('name') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
+                <label class="label" for="prizes-name">Name</label>
+                <input id="prizes-name" type="text" wire:model="name" class="field">
+                @error('name') <p role="alert" class="field-error">{{ $message }}</p> @enderror
             </div>
 
             <div>
-                <label class="label">Description</label>
-                <textarea wire:model="description" rows="2" class="field"></textarea>
-                @error('description') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
+                <label class="label" for="prizes-description">Description</label>
+                <textarea id="prizes-description" wire:model="description" rows="2" class="field"></textarea>
+                @error('description') <p role="alert" class="field-error">{{ $message }}</p> @enderror
             </div>
 
             <div class="grid grid-cols-2 gap-4">
                 <div>
-                    <label class="label">Rarity</label>
-                    <select wire:model="rarity" class="field">
+                    <label class="label" for="prizes-rarity">Rarity</label>
+                    <select id="prizes-rarity" wire:model="rarity" class="field">
                         @foreach (\App\Models\Prize::RARITIES as $r)
                             <option value="{{ $r }}">{{ ucfirst($r) }}</option>
                         @endforeach
                     </select>
-                    @error('rarity') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
+                    @error('rarity') <p role="alert" class="field-error">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="label">Confetti level</label>
-                    <select wire:model="confetti_level" class="field">
+                    <label class="label" for="prizes-confetti-level">Confetti level</label>
+                    <select id="prizes-confetti-level" wire:model="confetti_level" class="field">
                         @foreach (\App\Models\Prize::CONFETTI_LEVELS as $c)
                             <option value="{{ $c }}">{{ ucfirst($c) }}</option>
                         @endforeach
                     </select>
-                    @error('confetti_level') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
+                    @error('confetti_level') <p role="alert" class="field-error">{{ $message }}</p> @enderror
                 </div>
             </div>
 
             <div class="grid grid-cols-2 gap-4">
                 <div>
-                    <label class="label">Prize type</label>
-                    <select wire:model.live="type" class="field">
+                    <label class="label" for="prizes-type">Prize type</label>
+                    <select id="prizes-type" wire:model.live="type" class="field">
                         <option value="physical">Physical</option>
                         <option value="voucher">Voucher</option>
                     </select>
-                    <p class="mt-1 text-xs text-slate-500">Voucher prizes auto-generate a redeemable QR/barcode code on win.</p>
-                    @error('type') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
+                    <p class="mt-1 text-xs text-slate-600">Voucher prizes auto-generate a redeemable QR/barcode code on win.</p>
+                    @error('type') <p role="alert" class="field-error">{{ $message }}</p> @enderror
                 </div>
                 @if ($type === 'voucher')
                     <div>
-                        <label class="label">Voucher expiry override (hours)</label>
-                        <input type="number" min="1" max="8760" wire:model="voucher_expiry_hours" class="field" placeholder="Uses global default">
-                        <p class="mt-1 text-xs text-slate-500">Leave blank to use the global default (Settings → Redemption).</p>
-                        @error('voucher_expiry_hours') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
+                        <label class="label" for="prizes-voucher-expiry-hours">Voucher expiry override (hours)</label>
+                        <input id="prizes-voucher-expiry-hours" type="number" min="1" max="8760" wire:model="voucher_expiry_hours" class="field" placeholder="Uses global default">
+                        <p class="mt-1 text-xs text-slate-600">Leave blank to use the global default (Settings → Redemption).</p>
+                        @error('voucher_expiry_hours') <p role="alert" class="field-error">{{ $message }}</p> @enderror
                     </div>
                     <div class="sm:col-span-2">
-                        <label class="label">Staff redemption reminder <span class="text-slate-500">(optional)</span></label>
-                        <textarea wire:model="staff_redemption_reminder" rows="3" maxlength="1000" class="field" placeholder="e.g. Minimum spend RM50. Not valid with other promotions."></textarea>
-                        <p class="mt-1 text-xs text-slate-500">Shown as a warning to Sales / Staff and Admin users when they look up this voucher.</p>
-                        @error('staff_redemption_reminder') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
+                        <label class="label" for="prizes-staff-redemption-reminder">Staff redemption reminder <span class="text-slate-600">(optional)</span></label>
+                        <textarea id="prizes-staff-redemption-reminder" wire:model="staff_redemption_reminder" rows="3" maxlength="1000" class="field" placeholder="e.g. Minimum spend RM50. Not valid with other promotions."></textarea>
+                        <p class="mt-1 text-xs text-slate-600">Shown as a warning to Sales / Staff and Admin users when they look up this voucher.</p>
+                        @error('staff_redemption_reminder') <p role="alert" class="field-error">{{ $message }}</p> @enderror
                     </div>
                 @endif
             </div>
 
             <div class="grid grid-cols-2 gap-4">
                 <div>
-                    <label class="label">Segment color</label>
+                    <label class="label" for="prizes-color">Segment color</label>
                     <div class="flex items-center gap-2">
-                        <input type="color" wire:model="color" class="h-10 w-14 cursor-pointer rounded-lg bg-transparent">
-                        <input type="text" wire:model="color" class="field" placeholder="#6366f1">
+                        <input id="prizes-color" type="color" wire:model="color" class="h-10 w-14 cursor-pointer rounded-lg bg-transparent">
+                        <input type="text" wire:model="color" aria-label="Segment color hex code" class="field" placeholder="#6366f1">
                     </div>
-                    @error('color') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
+                    @error('color') <p role="alert" class="field-error">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="label">Sort order</label>
-                    <input type="number" wire:model="sort_order" class="field">
-                    @error('sort_order') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
+                    <label class="label" for="prizes-sort-order">Sort order</label>
+                    <input id="prizes-sort-order" type="number" wire:model="sort_order" class="field">
+                    @error('sort_order') <p role="alert" class="field-error">{{ $message }}</p> @enderror
                 </div>
             </div>
 
             <div>
-                <label class="label">Wheel segments</label>
-                <input type="number" min="1" max="{{ \App\Livewire\Admin\Prizes::MAX_SEGMENT_COUNT }}" wire:model="segment_count" class="field" style="max-width: 8rem;">
-                <p class="mt-1 text-xs text-slate-500">How many slots this prize occupies on the wheel — set above 1 to have it appear in multiple spots for visual variety. Its actual winning odds stay the total for the prize either way, not per-slot.</p>
-                @error('segment_count') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
+                <label class="label" for="prizes-segment-count">Wheel segments</label>
+                <input id="prizes-segment-count" type="number" min="1" max="{{ \App\Livewire\Admin\Prizes::MAX_SEGMENT_COUNT }}" wire:model="segment_count" class="field" style="max-width: 8rem;">
+                <p class="mt-1 text-xs text-slate-600">How many slots this prize occupies on the wheel — set above 1 to have it appear in multiple spots for visual variety. Its actual winning odds stay the total for the prize either way, not per-slot.</p>
+                @error('segment_count') <p role="alert" class="field-error">{{ $message }}</p> @enderror
             </div>
 
             <div class="grid grid-cols-2 gap-4">
                 <div>
-                    <label class="label">Win percentage (strict mode)</label>
-                    <input type="number" step="0.01" min="0" max="100" wire:model="win_percentage" class="field" placeholder="0.00">
-                    @error('win_percentage') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
+                    <label class="label" for="prizes-win-percentage">Win percentage (strict mode)</label>
+                    <input id="prizes-win-percentage" type="number" step="0.01" min="0" max="100" wire:model="win_percentage" class="field" placeholder="0.00">
+                    @error('win_percentage') <p role="alert" class="field-error">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="label">Weight (weighted mode)</label>
-                    <input type="number" min="0" wire:model="weight" class="field" placeholder="0">
-                    @error('weight') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
+                    <label class="label" for="prizes-weight">Weight (weighted mode)</label>
+                    <input id="prizes-weight" type="number" min="0" wire:model="weight" class="field" placeholder="0">
+                    @error('weight') <p role="alert" class="field-error">{{ $message }}</p> @enderror
                 </div>
             </div>
 
@@ -268,29 +269,29 @@
                 </label>
                 @if ($inventory_enabled)
                     <div class="mt-2">
-                        <label class="label">Inventory quantity</label>
-                        <input type="number" min="0" wire:model="inventory_quantity" class="field" placeholder="0">
-                        @error('inventory_quantity') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
+                        <label class="label" for="prizes-inventory-quantity">Inventory quantity</label>
+                        <input id="prizes-inventory-quantity" type="number" min="0" wire:model="inventory_quantity" class="field" placeholder="0">
+                        @error('inventory_quantity') <p role="alert" class="field-error">{{ $message }}</p> @enderror
                     </div>
                 @endif
             </div>
 
             <div>
-                <label class="label">Redemption message</label>
-                <textarea wire:model="redemption_message" rows="2" class="field" placeholder="Shown to the player after they win."></textarea>
-                @error('redemption_message') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
+                <label class="label" for="prizes-redemption-message">Redemption message</label>
+                <textarea id="prizes-redemption-message" wire:model="redemption_message" rows="2" class="field" placeholder="Shown to the player after they win."></textarea>
+                @error('redemption_message') <p role="alert" class="field-error">{{ $message }}</p> @enderror
             </div>
 
             <div>
-                <label class="label">Prize image</label>
+                <label class="label" for="prizes-image">Prize image</label>
                 @if ($image)
                     <img src="{{ $image->temporaryUrl() }}" alt="" class="mb-2 h-16 w-16 rounded-lg object-cover ring-1 ring-slate-200">
                 @elseif ($existingImagePath)
                     <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($existingImagePath) }}" alt="" class="mb-2 h-16 w-16 rounded-lg object-cover ring-1 ring-slate-200">
                 @endif
-                <input type="file" wire:model="image" accept="image/jpeg,image/png,image/webp" class="field">
-                <div wire:loading wire:target="image" class="mt-1 text-xs text-slate-500">Uploading…</div>
-                @error('image') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
+                <input id="prizes-image" type="file" wire:model="image" accept="image/jpeg,image/png,image/webp" class="field">
+                <div wire:loading wire:target="image" class="mt-1 text-xs text-slate-600">Uploading…</div>
+                @error('image') <p role="alert" class="field-error">{{ $message }}</p> @enderror
             </div>
 
             <label class="flex items-center gap-2 text-sm text-slate-600">

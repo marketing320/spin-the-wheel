@@ -9,8 +9,8 @@
     <x-head-fonts />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="antialiased">
-    <div class="flex min-h-screen items-center justify-center bg-slate-50 px-5">
+<body class="player-surface antialiased">
+    <div class="flex min-h-screen items-center justify-center px-5">
         {{ $slot }}
     </div>
     <x-lucide-scripts />

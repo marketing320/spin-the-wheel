@@ -31,9 +31,8 @@ class LiveViewController extends Controller
     }
 
     /**
-     * Portrait layout for LED roadshow panels (344px single / 688px double).
-     * Same data, same realtime JS (resources/js/spin/live-view.js) and the
-     * same DOM element IDs as /live-view — only the Blade markup/CSS differ.
+     * Same adaptive stage as /live-view, kept as its own URL for the LED
+     * roadshow panels (344px single / 688px double) already pointing at it.
      */
     public function roadshow(): View
     {
@@ -41,7 +40,7 @@ class LiveViewController extends Controller
     }
 
     /**
-     * Full-screen roadshow display: identical to /roadshow-live, except idle
+     * Full-screen display: identical to /live-view, except idle
      * shows an admin-uploaded image slideshow (full takeover) instead of the
      * idle-spinning wheel — see resources/js/spin/live-view.js's optional
      * #idle-slideshow/#live-content handling. With the banner disabled or no
@@ -74,11 +73,8 @@ class LiveViewController extends Controller
             'campaign' => $campaign,
             'segments' => $segments,
             'settings' => [
-                'idle_message' => Settings::get('live_view.idle_message'),
-                'branding' => Settings::get('live_view.branding'),
                 'auto_reset_seconds' => (int) Settings::get('live_view.auto_reset_seconds', 12),
                 'cta_enabled' => (bool) Settings::get('live_view.cta_enabled'),
-                'cta_message' => (string) Settings::get('live_view.cta_message', ''),
                 'cta_color' => (string) Settings::get('live_view.cta_color', 'sun'),
             ],
             'queue' => $this->queue->snapshot($campaign),

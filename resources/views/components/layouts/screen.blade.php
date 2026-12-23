@@ -13,7 +13,7 @@
          are realtime/server-driven, so a cache layer would risk showing
          stale spin/queue state instead of any benefit. --}}
     <link rel="manifest" href="{{ asset($manifest) }}">
-    <meta name="theme-color" content="#0e75bc">
+    <meta name="theme-color" content="#0b1030">
     <link rel="icon" href="{{ asset('icons/live-icon-32.png') }}" sizes="32x32">
     <link rel="apple-touch-icon" href="{{ asset('icons/live-icon-180.png') }}">
 
@@ -22,7 +22,7 @@
     <x-head-fonts />
     @vite(array_merge(['resources/css/app.css'], (array) $jsEntry))
 </head>
-<body class="live-surface h-screen overflow-hidden bg-white antialiased">
+<body class="live-surface h-screen overflow-hidden antialiased">
     {{ $slot }}
     <x-lucide-scripts />
     <script>

@@ -1,108 +1,53 @@
 <div>
-    <x-admin.page-header title="Wheel Design"
-        subtitle="These settings drive the on-screen 3D wheel on the player and live-view screens.">
+    <x-admin.page-header title="Wheel Preview" subtitle="The wheel as players and event screens see it. Names, colours and slots come from your prizes.">
+        @if ($campaign)
+            <a href="{{ route('admin.prizes') }}" wire:navigate class="btn-primary !py-2 text-sm"><i data-lucide="gift" class="h-4 w-4"></i> Edit prizes</a>
+        @endif
     </x-admin.page-header>
 
-    @unless ($campaign)
-        <div class="glass rounded-2xl px-6 py-10 text-center">
-            <div class="text-3xl"><i data-lucide="ferris-wheel" class="mx-auto h-8 w-8 text-slate-500"></i></div>
-            <p class="mt-3 text-slate-600">No active campaign yet. Activate a campaign to configure its wheel.</p>
-            <a href="{{ route('admin.campaigns') }}" wire:navigate
-                class="btn-primary mt-4 inline-block !py-2 text-sm">Go to Campaigns</a>
+    @if (! $campaign)
+        <div class="glass px-6 py-10 text-center">
+            <i data-lucide="ferris-wheel" class="mx-auto h-8 w-8 text-slate-600"></i>
+            <p class="mt-3 text-slate-700">No active campaign yet. Activate a campaign to see its wheel.</p>
+            <a href="{{ route('admin.campaigns') }}" wire:navigate class="btn-primary mt-4 !py-2 text-sm">Go to campaigns</a>
+        </div>
+    @elseif ($segments->isEmpty())
+        <div class="glass px-6 py-10 text-center">
+            <i data-lucide="gift" class="mx-auto h-8 w-8 text-slate-600"></i>
+            <p class="mt-3 text-slate-700">“{{ $campaign->name }}” has no active prizes, so the wheel is empty.</p>
+            <a href="{{ route('admin.prizes') }}" wire:navigate class="btn-primary mt-4 !py-2 text-sm">Add prizes</a>
         </div>
     @else
-        <form wire:submit="save" class="card space-y-8">
-            {{-- Appearance --}}
-            <div>
-                <h3 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-500">Appearance</h3>
-                <div class="grid gap-5 sm:grid-cols-2">
-                    <div>
-                        <label class="label">Label style</label>
-                        <select wire:model="label_style" class="field">
-                            <option value="light">Light labels</option>
-                            <option value="dark">Dark labels</option>
-                        </select>
-                        @error('label_style') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label class="label">Background style</label>
-                        <select wire:model="background_style" class="field">
-                            <option value="aurora">Aurora</option>
-                            <option value="midnight">Midnight</option>
-                            <option value="stage">Stage</option>
-                        </select>
-                        @error('background_style') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label class="label">Pointer color</label>
-                        <div class="flex items-center gap-3">
-                            <input type="color" wire:model="pointer_color"
-                                class="h-10 w-14 shrink-0 cursor-pointer rounded-lg border border-slate-200 bg-transparent">
-                            <input type="text" wire:model="pointer_color" class="field" maxlength="9">
-                        </div>
-                        @error('pointer_color') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label class="label">Hub logo</label>
-                        <input type="text" wire:model="hub_logo" class="field" maxlength="32"
-                            placeholder="e.g. brand initials">
-                        <p class="mt-1 text-xs text-slate-500">Short text shown at the center of the wheel.</p>
-                        @error('hub_logo') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
+        <div class="grid gap-5 lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)]">
+            <div class="glass grid place-items-center p-6 pt-12">
+                <div class="relative isolate aspect-square w-full max-w-md" role="img" aria-label="Preview of the prize wheel for {{ $campaign->name }}">
+                    <div class="absolute left-1/2 top-[-26px] z-30 -translate-x-1/2 border-x-[18px] border-t-[32px] border-x-transparent border-t-cherry-500"></div>
+                    <div wire:ignore class="absolute inset-[3%] overflow-hidden rounded-full" data-wheel-preview='@json($segments->map(fn ($s) => ['label' => $s['label'], 'color' => $s['color']])->values())'></div>
+                    <img src="{{ asset('img/ring_frame.png') }}" alt="" class="pixelated pointer-events-none absolute inset-0 z-10 h-full w-full object-contain">
+                    <div class="absolute left-1/2 top-1/2 z-20 grid h-[21%] w-[21%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[3px] border-slate-900 bg-white">
+                        <img src="{{ asset('logo-black.png') }}" alt="" class="w-4/5 object-contain">
                     </div>
                 </div>
             </div>
 
-            {{-- Motion & effects --}}
-            <div>
-                <h3 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-500">Motion &amp; effects</h3>
-                <div class="grid gap-5 sm:grid-cols-2">
-                    <div>
-                        <label class="label">Spin duration (ms)</label>
-                        <div class="flex items-center gap-3">
-                            <input type="range" min="8000" max="8000" step="100"
-                                wire:model.live="animation_duration_ms" disabled
-                                class="h-2 w-full cursor-not-allowed accent-brand-500">
-                            <span class="w-16 shrink-0 text-right text-sm font-semibold text-slate-900">{{ $animation_duration_ms }}</span>
-                        </div>
-                        <p class="mt-1 text-xs text-slate-500">Fixed at 8 seconds to stay synchronized across all screens.</p>
-                        @error('animation_duration_ms') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label class="label">Glow intensity</label>
-                        <div class="flex items-center gap-3">
-                            <input type="range" min="0" max="100" step="1"
-                                wire:model.live="glow_intensity"
-                                class="h-2 w-full cursor-pointer accent-brand-500">
-                            <span class="w-16 shrink-0 text-right text-sm font-semibold text-slate-900">{{ $glow_intensity }}</span>
-                        </div>
-                        <p class="mt-1 text-xs text-slate-500">Neon glow around the wheel segments (0–100).</p>
-                        @error('glow_intensity') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label class="label">Three.js intensity</label>
-                        <div class="flex items-center gap-3">
-                            <input type="range" min="0" max="100" step="1"
-                                wire:model.live="three_intensity"
-                                class="h-2 w-full cursor-pointer accent-brand-500">
-                            <span class="w-16 shrink-0 text-right text-sm font-semibold text-slate-900">{{ $three_intensity }}</span>
-                        </div>
-                        <p class="mt-1 text-xs text-slate-500">Lighting, particles and 3D richness (0–100).</p>
-                        @error('three_intensity') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
-                    </div>
-                    <div class="flex items-end">
-                        <label class="flex items-center gap-2 text-sm text-slate-600">
-                            <input type="checkbox" wire:model="sound_enabled"
-                                class="h-4 w-4 rounded accent-brand-500">
-                            Enable spin sound effects
-                        </label>
-                        @error('sound_enabled') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
-                    </div>
-                </div>
+            <div class="glass p-5">
+                <h2 class="text-sm font-bold">On the wheel</h2>
+                <p class="mt-2 text-sm text-slate-600">
+                    {{ $segments->count() }} {{ Str::plural('slot', $segments->count()) }}, {{ $prizeSlots->count() }} {{ Str::plural('prize', $prizeSlots->count()) }}.
+                    Each spin lasts {{ rtrim(rtrim(number_format($durationSeconds, 1), '0'), '.') }} seconds
+                    (<a href="{{ route('admin.settings') }}" wire:navigate class="font-bold text-brand-700 underline">change in Settings</a>).
+                </p>
+                <ul class="mt-4 divide-y divide-slate-200">
+                    @foreach ($prizeSlots as $group)
+                        <li class="flex items-center gap-3 py-3 text-sm">
+                            <span class="h-7 w-7 shrink-0 rounded-md border-2 border-slate-900" style="background: {{ $group[0]['color'] }}"></span>
+                            <span class="min-w-0 flex-1 font-bold text-slate-900">{{ $group[0]['label'] }}</span>
+                            <span class="text-slate-600">{{ $group->count() }} {{ Str::plural('slot', $group->count()) }}</span>
+                        </li>
+                    @endforeach
+                </ul>
             </div>
-
-            <div class="flex justify-end gap-2 border-t border-slate-200 pt-5">
-                <button type="submit" class="btn-primary !py-2 text-sm">Save wheel design</button>
-            </div>
-        </form>
-    @endunless
+        </div>
+        @vite(['resources/js/admin/wheel-preview.js'])
+    @endif
 </div>

@@ -1,9 +1,10 @@
 import * as THREE from 'three';
+import { drawWheelFace, labelFontReady } from './wheel-face';
 
 /**
- * Renders the prize wheel with a flat pixel-art aesthetic. Uses Three.js for a
- * subtle 3D stage when WebGL is available (flat-shaded, no gradients/glow,
- * nearest-neighbour "pixelated" texture) and falls back to a rotated 2D canvas.
+ * Renders the prize wheel with a flat pixel-art aesthetic. Uses Three.js when
+ * WebGL is available and falls back to a rotated 2D canvas. The face itself is
+ * drawn by wheel-face.js.
  *
  * Segments show the prize NAME in a large, readable pixel font (no images on
  * the wheel — the prize image is shown in the live pointer display instead).
@@ -15,76 +16,15 @@ import * as THREE from 'three';
  */
 
 const DEG2RAD = Math.PI / 180;
-const INK = '#0f172a';
+const FACE_SIZE = 1024;
 
-/** Pick black or white text for legibility against a segment colour. */
-function contrastColor(hex) {
-    const c = (hex || '#888888').replace('#', '');
-    const r = parseInt(c.substring(0, 2), 16) || 0;
-    const g = parseInt(c.substring(2, 4), 16) || 0;
-    const b = parseInt(c.substring(4, 6), 16) || 0;
-    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-    return luminance > 0.6 ? INK : '#ffffff';
-}
-
-/** Draw the wheel face onto a 2D canvas (used as a texture or directly). */
-function drawWheelFace(segments, size) {
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = size;
-    const ctx = canvas.getContext('2d');
-    const cx = size / 2;
-    const cy = size / 2;
-    const r = size / 2 - Math.round(size * 0.03);
-    const n = Math.max(segments.length, 1);
-    const seg = (Math.PI * 2) / n;
-    const top = -Math.PI / 2; // 12 o'clock
-    const border = Math.max(3, Math.round(size / 110));
-
-    for (let i = 0; i < n; i++) {
-        const s = segments[i] || { color: '#0e75bc', label: '' };
-        const a0 = top + i * seg;
-        const a1 = a0 + seg;
-        const color = s.color || '#0e75bc';
-
-        // Solid wedge with a hard ink border (pixel look, no gradient).
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, r, a0, a1);
-        ctx.closePath();
-        ctx.fillStyle = color;
-        ctx.fill();
-        ctx.lineJoin = 'miter';
-        ctx.lineWidth = border;
-        ctx.strokeStyle = INK;
-        ctx.stroke();
-
-        // Big, readable prize name running along the radius.
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(a0 + seg / 2);
-        ctx.textAlign = 'right';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = contrastColor(color);
-        ctx.shadowColor = 'rgba(0,0,0,0.28)';
-        ctx.shadowBlur = 3;
-        const label = String(s.label ?? '');
-        const shown = label.length > 14 ? label.slice(0, 13) + '…' : label;
-        const fontSize = Math.max(22, Math.min(48, (r * 0.92) / Math.max(5, shown.length)));
-        ctx.font = `700 ${Math.round(fontSize)}px "Pixelify Sans", ui-monospace, monospace`;
-        ctx.fillText(shown, r - border * 3, 0);
-        ctx.restore();
-    }
-
-    return canvas;
-}
-
-function makePixelTexture(canvas) {
+/** Smooth sampling keeps the pixel font readable while the wheel is rotated. */
+function makeFaceTexture(canvas, renderer) {
     const texture = new THREE.CanvasTexture(canvas);
-    texture.magFilter = THREE.NearestFilter;
-    texture.minFilter = THREE.NearestFilter;
-    texture.generateMipmaps = false;
+    texture.minFilter = THREE.LinearMipmapLinearFilter;
+    texture.magFilter = THREE.LinearFilter;
     texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 1;
+    texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
     return texture;
 }
 
@@ -97,12 +37,11 @@ class ThreeWheel {
 
         const size = Math.min(container.clientWidth || 360, container.clientHeight || 360) || 360;
 
-        this.renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
-        this.renderer.setPixelRatio(1); // crisp, blocky pixels
+        this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         this.renderer.setSize(size, size, false);
         this.renderer.domElement.style.width = '100%';
         this.renderer.domElement.style.height = '100%';
-        this.renderer.domElement.style.imageRendering = 'pixelated';
         container.appendChild(this.renderer.domElement);
 
         this.scene = new THREE.Scene();
@@ -112,18 +51,15 @@ class ThreeWheel {
         this.wheelGroup = new THREE.Group();
         this.scene.add(this.wheelGroup);
 
-        this.canvas = drawWheelFace(segments, 700);
-        this.texture = makePixelTexture(this.canvas);
+        this.texture = makeFaceTexture(drawWheelFace(segments, FACE_SIZE), this.renderer);
         this.face = new THREE.Mesh(
             new THREE.CircleGeometry(2, 96),
             new THREE.MeshBasicMaterial({ map: this.texture, transparent: true })
         );
         this.wheelGroup.add(this.face);
 
-        // Redraw once the pixel font has loaded so labels use it.
-        if (document.fonts && document.fonts.ready) {
-            document.fonts.ready.then(() => this._scheduleRedraw());
-        }
+        // Redraw once the label font has loaded so labels use it.
+        labelFontReady().then(() => this._scheduleRedraw());
 
         this._onResize = () => this.resize();
         window.addEventListener('resize', this._onResize);
@@ -136,7 +72,7 @@ class ThreeWheel {
         this._redrawQueued = true;
         requestAnimationFrame(() => {
             this._redrawQueued = false;
-            this.texture.image = drawWheelFace(this.segments, 700);
+            this.texture.image = drawWheelFace(this.segments, FACE_SIZE);
             this.texture.needsUpdate = true;
         });
     }
@@ -172,13 +108,10 @@ class CanvasWheel {
         canvas.style.width = '100%';
         canvas.style.height = '100%';
         canvas.style.borderRadius = '50%';
-        canvas.style.imageRendering = 'pixelated';
         container.appendChild(canvas);
         this.canvas = canvas;
 
-        if (document.fonts && document.fonts.ready) {
-            document.fonts.ready.then(() => this._redraw());
-        }
+        labelFontReady().then(() => this._redraw());
     }
 
     _redraw() {

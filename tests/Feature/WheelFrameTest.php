@@ -41,11 +41,8 @@ class WheelFrameTest extends TestCase
             'campaign' => $campaign,
             'segments' => $segments,
             'settings' => [
-                'idle_message' => '',
-                'branding' => '',
                 'auto_reset_seconds' => 12,
                 'cta_enabled' => false,
-                'cta_message' => '',
                 'cta_color' => 'sun',
             ],
             'queue' => ['count' => 0, 'players' => []],

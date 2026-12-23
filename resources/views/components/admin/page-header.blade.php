@@ -1,8 +1,6 @@
 @props(['title', 'subtitle' => null])
+{{-- The page title itself is the <h1> in the admin top bar. --}}
 <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-    <div>
-        <h2 class="text-xl font-bold text-white">{{ $title }}</h2>
-        @if ($subtitle)<p class="mt-0.5 text-sm text-slate-400">{{ $subtitle }}</p>@endif
-    </div>
-    <div class="flex items-center gap-2">{{ $slot }}</div>
+    @if ($subtitle)<p class="max-w-2xl text-sm text-slate-700">{{ $subtitle }}</p>@endif
+    <div class="flex flex-wrap items-center gap-3">{{ $slot }}</div>
 </div>

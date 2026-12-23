@@ -2,6 +2,15 @@ import { createWheel } from './wheel-scene';
 import { SpinController } from './spin-controller';
 import { fireConfetti } from './confetti-controller';
 import { subscribeToSpins } from './live-sync';
+import { setFitText, showPointerPrize } from './pointer-prize';
+
+const RARITY_BADGES = {
+    common: 'bg-slate-100 text-slate-700 ring-slate-300',
+    uncommon: 'bg-emerald-100 text-emerald-800 ring-emerald-300',
+    rare: 'bg-sky-100 text-sky-800 ring-sky-300',
+    epic: 'bg-violet-100 text-violet-800 ring-violet-300',
+    legendary: 'bg-amber-100 text-amber-800 ring-amber-400',
+};
 
 function readConfig() {
     const el = document.getElementById('spin-config');
@@ -92,25 +101,8 @@ export function initPlayerPage() {
     const errorModalRetry = document.getElementById('error-modal-retry');
     const csrf = config.csrf || document.querySelector('meta[name=csrf-token]')?.content;
 
-    // Live prize display above the pointer — shows whatever is under the pointer.
     const segmentsList = config.segments || [];
-    const prizeChip = document.getElementById('pointer-prize-chip');
-    const prizeImage = document.getElementById('pointer-prize-image');
-    const prizeIcon = document.getElementById('pointer-prize-icon');
-    const prizeName = document.getElementById('pointer-prize-name');
-
-    function showSegment(index) {
-        const seg = segmentsList[index];
-        if (!seg || !prizeName) return;
-        prizeName.textContent = seg.label || '';
-        if (prizeChip) prizeChip.style.background = seg.color || '#0e75bc';
-        if (prizeImage && prizeIcon) {
-            const hasImage = Boolean(seg.image);
-            prizeImage.classList.toggle('hidden', !hasImage);
-            prizeIcon.classList.toggle('hidden', hasImage);
-            if (hasImage) prizeImage.src = seg.image;
-        }
-    }
+    const showSegment = (index) => showPointerPrize(segmentsList[index]);
 
     let mySpinId = null;
     let submitting = false;
@@ -214,14 +206,21 @@ export function initPlayerPage() {
         button.querySelector('[data-label-spinning]')?.classList.toggle('hidden', !(submitting || ownSpinActive));
 
         if (idleLabel) {
-            idleLabel.textContent = canSpin ? 'YOUR TURN — SPIN' : 'SPIN!';
+            idleLabel.textContent = canSpin ? 'YOUR TURN!' : 'SPIN!';
         }
 
-        if (!eligibility.eligible && eligibility.message) {
-            if (banner) banner.innerHTML = `<div class="rounded-xl border-2 border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">${eligibility.message}</div>`;
+        // Starting a spin uses up the player's turn, so skip the "already played"
+        // notice until their own wheel has stopped.
+        if (!eligibility.eligible && eligibility.message && !ownSpinActive) {
+            if (banner) {
+                const notice = document.createElement('div');
+                notice.className = 'notice-warn';
+                notice.textContent = eligibility.message;
+                banner.replaceChildren(notice);
+            }
             setHint('');
         } else {
-            if (banner) banner.innerHTML = '';
+            banner?.replaceChildren();
             if (locationRequired && !locationVerified && !locationVerifying) {
                 setHint('Location verification is required before you can spin.');
             } else if (queue.queued) {
@@ -414,12 +413,16 @@ export function initPlayerPage() {
         const image = modal.querySelector('#result-prize-image');
         if (image) {
             image.classList.toggle('hidden', !result.prize_image);
+            modal.querySelector('#result-prize-icon')?.classList.toggle('hidden', Boolean(result.prize_image));
             if (result.prize_image) image.src = result.prize_image;
         }
-        modal.querySelector('#result-prize-name').textContent = result.prize_name || 'A prize!';
+        setFitText(modal.querySelector('#result-prize-name'), result.prize_name || 'A prize!');
         const rarity = modal.querySelector('#result-rarity');
         if (rarity && result.prize_rarity) {
-            rarity.innerHTML = `<span class="pill bg-slate-100 font-display uppercase text-slate-700 ring-2 ring-slate-300">${result.prize_rarity}</span>`;
+            const badge = document.createElement('span');
+            badge.className = `pill font-display uppercase ring-2 ${RARITY_BADGES[result.prize_rarity] || RARITY_BADGES.common}`;
+            badge.textContent = result.prize_rarity;
+            rarity.replaceChildren(badge);
         }
         modal.querySelector('#result-message').textContent = result.redemption_message || '';
         showVoucher(result);

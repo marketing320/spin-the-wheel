@@ -3,7 +3,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? config('app.name') }}</title>
     <x-head-fonts />
@@ -16,6 +16,7 @@
     <script src="{{ asset('js/confettea.min.js') }}?v={{ @filemtime(public_path('js/confettea.min.js')) ?: '1' }}"></script>
     @vite(array_merge(['resources/css/app.css'], (array) ($jsEntry ?? 'resources/js/app.js')))
     @stack('head')
+    <style>[x-cloak]{display:none!important}</style>
 </head>
 <body class="player-surface antialiased" x-data="{ mobileNavOpen: false }">
     <div class="relative flex min-h-screen flex-col">
@@ -41,18 +42,18 @@
 
             {{-- Mobile hamburger trigger — opens the right-side drawer below. --}}
             @auth('player')
-                <button type="button" @click="mobileNavOpen = true" class="btn-ghost !p-2.5 sm:hidden" aria-label="Open menu">
+                <button type="button" @click="mobileNavOpen = true" class="btn-ghost !p-2.5 sm:hidden" aria-label="Open menu" :aria-expanded="mobileNavOpen">
                     <i data-lucide="menu" class="h-5 w-5"></i>
                 </button>
             @endauth
         </header>
 
-        <main class="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center px-3 py-4 sm:px-5 sm:py-6">
+        <main class="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center px-3 pt-2 pb-6 sm:justify-center sm:px-5 sm:py-6">
             {{ $slot }}
         </main>
 
-        <footer class="mx-auto w-full max-w-5xl px-4 py-4 text-center text-xs text-slate-500 sm:px-5 sm:py-6">
-            &copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.
+        <footer class="mx-auto w-full max-w-5xl px-4 py-4 text-center text-xs text-slate-600 sm:px-5 sm:py-6">
+            &copy; {{ date('Y') }} {{ config('app.name') }}
         </footer>
     </div>
 
@@ -62,15 +63,19 @@
              @click="mobileNavOpen = false"
              class="fixed inset-0 z-40 bg-slate-900/40 sm:hidden"></div>
 
-        <aside :class="mobileNavOpen ? 'translate-x-0' : 'translate-x-full'"
-               class="fixed inset-y-0 right-0 z-50 w-64 max-w-[80vw] transform border-l-2 border-slate-900 bg-white p-5 shadow-xl transition-transform duration-200 ease-out sm:hidden">
+        <aside x-show="mobileNavOpen" x-cloak
+               x-transition:enter="transition-transform duration-200 ease-out" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0"
+               x-transition:leave="transition-transform duration-150 ease-in" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full"
+               @keydown.escape.window="mobileNavOpen = false"
+               aria-label="Menu"
+               class="fixed inset-y-0 right-0 z-50 w-72 max-w-[85vw] border-l-[3px] border-slate-900 bg-white p-5 sm:hidden">
             <div class="flex items-center justify-between">
                 <span class="font-display text-sm font-bold text-slate-900">Menu</span>
-                <button type="button" @click="mobileNavOpen = false" aria-label="Close menu" class="text-slate-500 hover:text-slate-900">
+                <button type="button" @click="mobileNavOpen = false" aria-label="Close menu" class="-mr-2 grid h-11 w-11 place-items-center text-slate-700 hover:text-slate-900">
                     <i data-lucide="x" class="h-5 w-5"></i>
                 </button>
             </div>
-            <nav class="mt-6 flex flex-col gap-2">
+            <nav class="mt-5 flex flex-col gap-4">
                 <a href="{{ route('player.prizes') }}" wire:navigate @click="mobileNavOpen = false" class="btn-ghost w-full justify-start !py-2.5 text-sm">
                     <i data-lucide="gift" class="h-4 w-4"></i> My Prizes
                 </a>
@@ -82,7 +87,6 @@
         </aside>
     @endauth
 
-    <style>[x-cloak]{display:none!important}</style>
     <x-lucide-scripts />
     @stack('scripts')
     @livewireScripts

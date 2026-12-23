@@ -59,18 +59,6 @@ class DatabaseSeeder extends Seeder
                 'prize_mode' => Campaign::MODE_WEIGHTED,
                 'starts_at' => now()->subDay(),
                 'ends_at' => now()->addMonth(),
-                'settings' => [
-                    'wheel' => [
-                        'label_style' => 'light',
-                        'pointer_color' => '#ffffff',
-                        'hub_logo' => '🎡',
-                        'background_style' => 'aurora',
-                        'animation_duration_ms' => 8000,
-                        'sound_enabled' => false,
-                        'glow_intensity' => 65,
-                        'three_intensity' => 75,
-                    ],
-                ],
             ]
         );
     }
@@ -167,8 +155,6 @@ class DatabaseSeeder extends Seeder
         Settings::setMany([
             'branding.app_name' => 'Spin The Wheel',
             'branding.tagline' => 'Spin to win amazing prizes — good luck!',
-            'live_view.idle_message' => 'Step up and spin to win!',
-            'live_view.branding' => 'Spin The Wheel',
         ]);
     }
 }

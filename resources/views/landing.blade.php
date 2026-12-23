@@ -20,43 +20,47 @@
 
     <div class="w-full">
         @if ($campaign)
-            {{-- Hero --}}
+            {{-- Hero: the real wheel, with the campaign's own prizes. --}}
             <div class="mx-auto max-w-3xl text-center">
-                <span class="pill border-2 border-slate-900 bg-grass-500 font-display uppercase text-white pixel-shadow">
-                    <span class="inline-block h-2 w-2 rounded-full bg-white"></span> Now live
+                <span class="pill border-2 border-slate-900 bg-grass-500 font-display uppercase text-slate-900 pixel-shadow">
+                    <span class="inline-block h-2 w-2 bg-slate-900"></span> Now live
                 </span>
 
-                <h1 class="mt-5 font-display text-4xl font-bold leading-tight text-slate-900 sm:text-6xl">
-                    {{ $campaign->name }}
-                </h1>
-
-                <p class="mx-auto mt-4 max-w-xl text-lg font-semibold text-slate-600">{{ $tagline }}</p>
-
-                {{-- Decorative pixel color bar --}}
-                <div class="mx-auto mt-6 flex w-max gap-1.5">
-                    @foreach (['bg-cherry-500','bg-brand-500','bg-sun-500','bg-grass-500','bg-grape-500','bg-tangerine-500'] as $c)
-                        <span class="h-3 w-3 {{ $c }} border-2 border-slate-900"></span>
-                    @endforeach
+                <div class="mt-5">
+                    <x-fit-text as="h1" :text="$campaign->name" max="clamp(1.75rem, 7vw, 3.25rem)" />
                 </div>
 
-                <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <p class="mx-auto mt-3 max-w-xl text-lg font-semibold text-slate-700">{{ $tagline }}</p>
+
+                @if ($prizes->isNotEmpty())
+                    <div class="relative isolate mx-auto mt-10 aspect-square w-[min(74vw,38vh,24rem)] min-w-56" aria-hidden="true">
+                        <div class="absolute left-1/2 top-[-22px] z-30 -translate-x-1/2 border-x-[15px] border-t-[27px] border-x-transparent border-t-cherry-500 drop-shadow-[2px_2px_0_#0f172a]"></div>
+                        <div class="animate-wheel-idle absolute inset-[3%] overflow-hidden rounded-full" data-wheel-preview='@json($segments)'></div>
+                        <img src="{{ asset('img/ring_frame.png') }}" alt="" draggable="false" class="pixelated pointer-events-none absolute inset-0 z-10 h-full w-full select-none object-contain">
+                        <div class="absolute left-1/2 top-1/2 z-20 grid h-[21%] w-[21%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[3px] border-slate-900 bg-white">
+                            <img src="{{ asset('logo-black.png') }}" alt="" class="w-4/5 object-contain">
+                        </div>
+                    </div>
+                @endif
+
+                <div class="mx-auto mt-7 flex max-w-xs flex-col gap-4 sm:max-w-none sm:flex-row sm:justify-center">
                     @if ($player && $player->hasCompletedForm())
-                        <a href="{{ route('spin') }}" class="pressable-control btn-primary animate-pulse-glow text-lg"><i data-lucide="ferris-wheel" class="h-5 w-5"></i> Spin the wheel</a>
+                        <a href="{{ route('spin') }}" class="pressable-control btn-primary animate-pulse-glow !py-4 text-lg"><i data-lucide="ferris-wheel" class="h-5 w-5"></i> Spin now</a>
                     @else
-                        <a href="{{ route('player.register') }}" wire:navigate class="pressable-control btn-primary animate-pulse-glow text-lg"><i data-lucide="play" class="h-5 w-5"></i> Play now</a>
+                        <a href="{{ route('player.register') }}" wire:navigate class="pressable-control btn-primary animate-pulse-glow !py-4 text-lg"><i data-lucide="play" class="h-5 w-5"></i> Play now</a>
                     @endif
-                    <a href="{{ route('live-view') }}" target="_blank" class="btn-ghost text-lg"><i data-lucide="tv" class="h-5 w-5"></i> Watch live</a>
+                    <a href="{{ route('live-view') }}" target="_blank" class="btn-ghost text-sm"><i data-lucide="tv" class="h-5 w-5"></i> Watch live</a>
                 </div>
             </div>
 
             {{-- Prizes --}}
             @if ($prizes->isNotEmpty())
-                <div class="mx-auto mt-16 w-full max-w-5xl">
-                    <h2 class="mb-6 text-center font-display text-sm font-bold uppercase tracking-widest text-brand-600">Prizes up for grabs</h2>
+                <div class="mx-auto mt-14 w-full max-w-5xl">
+                    <h2 class="mb-1 text-center font-display text-base font-bold leading-relaxed text-slate-900">Prizes up for grabs</h2>
 
                     <div class="prize-slider">
                         <div class="relative">
-                            <div class="prize-swiper swiper !py-8">
+                            <div class="prize-swiper swiper !py-6">
                                 <div class="swiper-wrapper !items-stretch">
                                     @foreach ($prizes as $prize)
                                         <div class="swiper-slide !h-auto !w-60 sm:!w-72">
@@ -69,31 +73,30 @@
                                                         <i data-lucide="gift" class="h-10 w-10 text-white"></i>
                                                     @endif
                                                 </div>
-                                                <div class="font-display text-sm font-bold text-slate-900 [word-break:break-word]">{{ $prize->name }}</div>
+                                                <div class="font-display text-sm font-bold leading-relaxed text-slate-900 [overflow-wrap:anywhere]">{{ $prize->name }}</div>
                                                 <div class="mt-2 flex justify-center">
                                                     <x-rarity-badge :rarity="$prize->rarity" />
                                                 </div>
                                                 @if ($prize->description)
-                                                    <p class="mt-3 line-clamp-3 text-xs font-semibold leading-relaxed text-slate-500">{{ $prize->description }}</p>
+                                                    <p class="mt-3 line-clamp-3 text-sm font-semibold leading-relaxed text-slate-600">{{ $prize->description }}</p>
                                                 @endif
                                             </div>
                                         </div>
                                     @endforeach
                                 </div>
                             </div>
-
-                            @if ($prizes->count() > 1)
-                                <button type="button" class="prize-swiper-prev pressable-control absolute left-1 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border-[3px] border-slate-900 bg-white pixel-shadow transition hover:bg-slate-100 sm:-left-3" aria-label="Previous prize">
-                                    <i data-lucide="chevron-left" class="h-5 w-5 text-slate-900"></i>
-                                </button>
-                                <button type="button" class="prize-swiper-next pressable-control absolute right-1 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border-[3px] border-slate-900 bg-white pixel-shadow transition hover:bg-slate-100 sm:-right-3" aria-label="Next prize">
-                                    <i data-lucide="chevron-right" class="h-5 w-5 text-slate-900"></i>
-                                </button>
-                            @endif
                         </div>
 
                         @if ($prizes->count() > 1)
-                            <div class="prize-swiper-pagination mt-5 flex items-center justify-center gap-2"></div>
+                            <div class="mt-1 flex items-center justify-center gap-5">
+                                <button type="button" class="prize-swiper-prev pressable-control grid h-11 w-11 shrink-0 place-items-center rounded-xl border-[3px] border-slate-900 bg-white pixel-shadow hover:bg-slate-100" aria-label="Previous prize">
+                                    <i data-lucide="chevron-left" class="h-5 w-5 text-slate-900"></i>
+                                </button>
+                                <div class="prize-swiper-pagination !w-auto flex flex-wrap items-center justify-center gap-2"></div>
+                                <button type="button" class="prize-swiper-next pressable-control grid h-11 w-11 shrink-0 place-items-center rounded-xl border-[3px] border-slate-900 bg-white pixel-shadow hover:bg-slate-100" aria-label="Next prize">
+                                    <i data-lucide="chevron-right" class="h-5 w-5 text-slate-900"></i>
+                                </button>
+                            </div>
                         @endif
                     </div>
                 </div>
@@ -122,7 +125,7 @@
                 <div class="mx-auto grid h-20 w-20 place-items-center rounded-2xl border-[3px] border-slate-900 bg-brand-500 pixel-shadow">
                     <i data-lucide="ferris-wheel" class="h-10 w-10 text-white"></i>
                 </div>
-                <h1 class="mt-6 font-display text-3xl font-bold text-slate-900">{{ $appName }}</h1>
+                <div class="mt-6"><x-fit-text as="h1" :text="$appName" max="1.75rem" /></div>
                 <p class="mt-3 font-semibold text-slate-600">There's no active campaign right now. Please check back soon!</p>
             </div>
         @endif

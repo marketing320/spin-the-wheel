@@ -32,7 +32,6 @@ class RoadshowLiveTest extends TestCase
         Prize::factory()->for($campaign)->create();
         Settings::setMany([
             'live_view.cta_enabled' => true,
-            'live_view.cta_message' => 'Scan to join!',
             'live_view.cta_color' => 'grape',
         ]);
 

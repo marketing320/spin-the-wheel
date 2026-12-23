@@ -2,6 +2,7 @@ import Swiper from 'swiper';
 import { Autoplay, EffectCoverflow, Navigation, Pagination } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/effect-coverflow';
+import { mountWheelPreview } from './spin/wheel-face';
 
 /**
  * Coverflow prize slider on the public landing page. Pagination/navigation
@@ -9,6 +10,8 @@ import 'swiper/css/effect-coverflow';
  * default pagination/navigation CSS modules.
  */
 function initPrizeSliders() {
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
     document.querySelectorAll('.prize-swiper').forEach((container) => {
         if (container.swiper) {
             container.swiper.destroy(true, true);
@@ -32,7 +35,7 @@ function initPrizeSliders() {
                 modifier: 1,
                 slideShadows: false,
             },
-            autoplay: slideCount > 1 ? {
+            autoplay: slideCount > 1 && !reducedMotion ? {
                 delay: 2600,
                 disableOnInteraction: false,
                 pauseOnMouseEnter: true,
@@ -49,5 +52,12 @@ function initPrizeSliders() {
     });
 }
 
-document.addEventListener('DOMContentLoaded', initPrizeSliders);
-document.addEventListener('livewire:navigated', initPrizeSliders);
+function boot() {
+    initPrizeSliders();
+    document.querySelectorAll('[data-wheel-preview]').forEach((node) => {
+        mountWheelPreview(node, JSON.parse(node.dataset.wheelPreview));
+    });
+}
+
+document.addEventListener('DOMContentLoaded', boot);
+document.addEventListener('livewire:navigated', boot);

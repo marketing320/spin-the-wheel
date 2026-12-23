@@ -26,23 +26,23 @@
         {{-- Status banner --}}
         <div id="status-banner" class="mb-3 w-full text-center">
             @unless ($eligibility['eligible'])
-                <div class="rounded-xl border-2 border-amber-300 bg-amber-50 px-4 py-3 text-base font-bold text-amber-800">
+                <div class="notice-warn">
                     {{ $eligibility['message'] }}
                 </div>
             @endunless
         </div>
 
         {{-- Live prize display — updates to whatever is under the pointer --}}
-        <div id="pointer-prize" class="mb-4 flex w-full max-w-sm items-center justify-center gap-3 rounded-2xl border-[3px] border-slate-900 bg-white px-4 py-3 pixel-shadow">
+        <div id="pointer-prize" class="flex w-full max-w-sm items-center gap-3 rounded-2xl border-[3px] border-slate-900 bg-white px-4 py-3 pixel-shadow">
             <span id="pointer-prize-chip" class="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-lg border-2 border-slate-900" style="background:#0e75bc">
                 <img id="pointer-prize-image" src="" alt="" class="hidden h-full w-full object-cover">
-                <i id="pointer-prize-icon" data-lucide="gift" class="h-6 w-6 text-white"></i>
+                <i id="pointer-prize-icon" data-lucide="gift" class="h-6 w-6"></i>
             </span>
-            <span id="pointer-prize-name" class="font-display text-lg font-bold leading-tight text-slate-900">—</span>
+            <span class="fit-box min-w-0 flex-1"><span id="pointer-prize-name" class="fit-text flex min-h-[2.7em] items-center text-slate-900" style="--fit-max:1rem">—</span></span>
         </div>
 
         {{-- Wheel stage — dominant, near full-width on mobile --}}
-        <div class="relative isolate mx-auto mt-6 aspect-square w-[min(96vw,34rem)]">
+        <div class="relative isolate mx-auto mt-14 aspect-square w-[min(94vw,34rem)]">
             {{-- Pointer (points down into the wheel) --}}
             <div id="wheel-pointer" class="absolute left-1/2 top-[-36.3px] z-30 -translate-x-1/2 origin-top">
                 <div class="h-0 w-0 border-l-[20px] border-r-[20px] border-t-[36px] border-l-transparent border-r-transparent border-t-cherry-500 drop-shadow-[3px_3px_0_rgba(15,23,42,1)]"></div>
@@ -60,13 +60,14 @@
 
         {{-- Spin button --}}
         <button id="spin-button"
-                class="pressable-control btn-primary mt-6 w-full py-4 text-xl @if ($eligibility['eligible'] && ! $spinInProgress) animate-pulse-glow @endif"
+                class="pressable-control btn-primary mt-6 w-full !py-5 text-xl @if ($eligibility['eligible'] && ! $spinInProgress) animate-pulse-glow @endif"
                 @unless ($eligibility['eligible']) disabled @endunless>
-            <span data-label-idle class="inline-flex items-center gap-2"><i data-lucide="sparkles" class="h-6 w-6"></i> <span data-label-idle-text>SPIN!</span></span>
+            {{-- .hidden is toggled on the outer span; keep display utilities off it. --}}
+            <span data-label-idle><span class="inline-flex items-center gap-2"><i data-lucide="sparkles" class="h-6 w-6"></i> <span data-label-idle-text>SPIN!</span></span></span>
             <span data-label-spinning class="hidden">Spinning…</span>
         </button>
 
-        <p id="spin-hint" class="mt-3 min-h-6 text-center text-sm font-bold text-slate-600">
+        <p id="spin-hint" class="mt-3 min-h-6 text-center text-base font-bold text-slate-700">
             @if ($queue['queued'])
                 There are {{ $queue['ahead'] }} people in front of you. Please wait…
             @elseif ($spinInProgress)
@@ -94,7 +95,7 @@
             </div>
 
             <div id="location-modal-title" class="mt-2 font-display text-lg font-bold text-slate-900">Verifying your location</div>
-            <p id="location-modal-message" class="mt-3 text-sm text-slate-600">Please allow location access while we confirm that you’re at the event.</p>
+            <p id="location-modal-message" class="mt-3 text-base text-slate-700">Please allow location access while we confirm that you’re at the event.</p>
 
             <div class="mt-5 flex items-end justify-center gap-2" aria-hidden="true">
                 <span class="location-loading-dot h-2.5 w-2.5 rounded-full bg-brand-500"></span>
@@ -119,7 +120,7 @@
                 <i data-lucide="triangle-alert" class="h-7 w-7"></i>
             </span>
             <div id="error-modal-title" class="mt-5 font-display text-lg font-bold text-slate-900">Something went wrong</div>
-            <p id="error-modal-message" class="mt-3 text-sm leading-relaxed text-slate-600">Please try again.</p>
+            <p id="error-modal-message" class="mt-3 text-base leading-relaxed text-slate-700">Please try again.</p>
             <div class="mt-6 grid grid-cols-2 gap-3">
                 <button id="error-modal-close" type="button" class="btn-ghost w-full !px-3">Close</button>
                 <button id="error-modal-retry" type="button" class="btn-primary w-full !px-3">
@@ -131,27 +132,32 @@
     </div>
 
     {{-- Result modal --}}
-    <div id="result-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-5 backdrop-blur">
-        <div class="card w-full max-w-sm text-center">
-            <div class="font-display text-sm font-bold uppercase tracking-widest text-brand-600">You won</div>
-            <img id="result-prize-image" src="" alt="" class="mx-auto mt-4 hidden h-32 w-32 rounded-2xl border-2 border-slate-900 object-cover">
-            <div id="result-prize-name" class="mt-3 font-display text-2xl font-bold leading-tight text-slate-900 [word-break:break-word]">—</div>
-            <div id="result-rarity" class="mt-3 flex justify-center"></div>
-            <p id="result-message" class="mt-4 text-sm text-slate-600"></p>
-
-            {{-- Voucher prizes only: code + QR/barcode + a live countdown to expiry. --}}
-            <div id="result-voucher" class="mt-4 hidden rounded-xl border-2 border-slate-200 bg-slate-50 p-4">
-                <div class="flex items-center justify-center gap-3">
-                    <img id="result-voucher-qr" src="" alt="QR code" class="h-24 w-24 rounded-lg border-2 border-slate-900 bg-white p-1">
-                    <img id="result-voucher-barcode" src="" alt="Barcode" class="h-16 max-w-[9rem] flex-1 rounded-lg border-2 border-slate-900 bg-white p-1">
-                </div>
-                <div id="result-voucher-code" class="mt-3 font-display text-sm font-bold tracking-widest text-slate-900">—</div>
-                <div class="mt-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Expires in</div>
-                <div id="result-voucher-countdown" class="font-display text-2xl font-bold text-cherry-600">00:00:00</div>
-                <p class="mt-2 text-xs text-slate-500">Show this to staff to redeem.</p>
+    <div id="result-modal" role="dialog" aria-modal="true" aria-labelledby="result-prize-name" class="fixed inset-0 z-50 hidden items-start justify-center overflow-y-auto bg-slate-900/70 p-4 sm:items-center">
+        <div class="card my-auto w-full max-w-sm overflow-hidden !p-0 text-center">
+            <div class="win-burst border-b-[3px] border-slate-900 px-5 pt-5 pb-6">
+                <div class="font-display text-lg font-bold text-slate-900">You won!</div>
+                <span class="mx-auto mt-4 grid h-28 w-28 place-items-center overflow-hidden rounded-2xl border-[3px] border-slate-900 bg-white text-cherry-500 pixel-shadow">
+                    <img id="result-prize-image" src="" alt="" class="hidden h-full w-full object-contain">
+                    <i id="result-prize-icon" data-lucide="gift" class="h-14 w-14"></i>
+                </span>
             </div>
+            <div class="p-5">
+                <div class="fit-box"><div id="result-prize-name" class="fit-text font-bold text-slate-900" style="--fit-max:1.5rem">—</div></div>
+                <div id="result-rarity" class="mt-3 flex justify-center"></div>
+                <p id="result-message" class="mt-3 text-base text-slate-700"></p>
 
-            <a id="result-link" href="#" class="btn-primary mt-6 w-full">View prize →</a>
+                {{-- Voucher prizes only: scannable codes + a live countdown to expiry. --}}
+                <div id="result-voucher" class="ticket mt-4 hidden">
+                    <img id="result-voucher-qr" src="" alt="Voucher QR code" class="mx-auto h-40 w-40 rounded-lg border-2 border-slate-900 bg-white p-2">
+                    <img id="result-voucher-barcode" src="" alt="Voucher barcode" class="mx-auto mt-3 h-14 w-full max-w-60 bg-white">
+                    <div id="result-voucher-code" class="mt-3 font-display text-sm font-bold tracking-wider text-slate-900">—</div>
+                    <p class="mt-2 text-sm font-bold text-slate-700">Show this to staff to redeem.</p>
+                    <div class="mt-3 text-xs font-bold text-slate-600">Expires in</div>
+                    <div id="result-voucher-countdown" class="mt-1 font-display text-lg font-bold tabular-nums text-cherry-700">00:00:00</div>
+                </div>
+
+                <a id="result-link" href="#" class="btn-primary mt-5 w-full">View prize <i data-lucide="arrow-right" class="h-4 w-4"></i></a>
+            </div>
         </div>
     </div>
 
@@ -159,24 +165,24 @@
          so the disabled Spin button + small hint text below it aren't the
          only signal that something happened. Stays open (no close button)
          until it becomes their turn. --}}
-    <div id="queue-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-5 backdrop-blur">
+    <div id="queue-modal" role="dialog" aria-modal="true" aria-labelledby="queue-modal-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 p-5">
         <div class="card w-full max-w-sm text-center">
             <i data-lucide="loader-2" class="mx-auto h-10 w-10 animate-spin text-brand-500"></i>
-            <div class="mt-4 font-display text-lg font-bold text-slate-900">You're in the queue!</div>
-            <p class="mt-2 text-sm text-slate-600">Only one player can spin the wheel at a time, so we've saved your place in line.</p>
-            <div id="queue-modal-position" class="mt-4 rounded-xl border-2 border-brand-200 bg-brand-50 px-4 py-3 font-display text-sm font-bold text-brand-700">—</div>
-            <p class="mt-3 text-xs text-slate-500">This page updates automatically — no need to refresh.</p>
+            <div id="queue-modal-title" class="mt-4 font-display text-base font-bold leading-relaxed text-slate-900">You're in the queue!</div>
+            <p class="mt-2 text-base text-slate-700">Only one player can spin the wheel at a time, so we've saved your place in line.</p>
+            <div id="queue-modal-position" role="status" class="mt-4 rounded-xl border-2 border-brand-200 bg-brand-50 px-4 py-3 font-display text-sm font-bold text-brand-700">—</div>
+            <p class="mt-3 text-sm text-slate-600">This page updates automatically — no need to refresh.</p>
         </div>
     </div>
 
     {{-- Turn modal — announces it's the player's turn, since they may have
          looked away while queued. Requires a tap to dismiss before the Spin
          button underneath becomes reachable. --}}
-    <div id="turn-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-5 backdrop-blur">
+    <div id="turn-modal" role="dialog" aria-modal="true" aria-labelledby="turn-modal-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 p-5">
         <div class="card w-full max-w-sm text-center">
             <i data-lucide="sparkles" class="mx-auto h-10 w-10 text-cherry-500"></i>
-            <div class="mt-4 font-display text-lg font-bold text-slate-900">It's your turn!</div>
-            <p class="mt-2 text-sm text-slate-600">Tap below, then hit SPIN to try your luck.</p>
+            <div id="turn-modal-title" class="mt-4 font-display text-base font-bold leading-relaxed text-slate-900">It's your turn!</div>
+            <p class="mt-2 text-base text-slate-700">Tap below, then hit SPIN to try your luck.</p>
             <button id="turn-modal-dismiss" type="button" class="btn-primary mt-5 w-full">Let's go!</button>
         </div>
     </div>

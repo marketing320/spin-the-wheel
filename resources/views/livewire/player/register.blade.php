@@ -3,8 +3,9 @@
 
     <div class="card">
         <div class="mb-6 text-center">
-            <h1 class="text-2xl font-bold text-slate-900">Enter to win <i data-lucide="gift" class="inline-block h-6 w-6 align-middle text-cherry-500"></i></h1>
-            <p class="mt-2 text-sm text-slate-600">
+            <span class="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-xl border-[3px] border-slate-900 bg-cherry-500 text-white pixel-shadow"><i data-lucide="gift" class="h-7 w-7"></i></span>
+            <h1 class="text-xl font-bold leading-snug text-slate-900">Enter to win</h1>
+            <p class="mt-3 text-base text-slate-700">
                 Pop in your email and we'll send you a verification code to get started.
             </p>
         </div>
@@ -21,9 +22,10 @@
                     autocomplete="email"
                     autofocus
                     inputmode="email"
+                    @error('email') aria-invalid="true" aria-describedby="email-error" @enderror
                 >
                 @error('email')
-                    <p class="mt-1.5 text-sm text-rose-400">{{ $message }}</p>
+                    <p id="email-error" role="alert" class="field-error">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -39,7 +41,7 @@
             </button>
         </form>
 
-        <p class="mt-4 text-center text-xs text-slate-500">
+        <p class="mt-5 text-center text-sm text-slate-600">
             We only use your email to verify you and deliver your prize.
         </p>
     </div>

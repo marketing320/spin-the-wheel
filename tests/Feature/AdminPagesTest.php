@@ -153,15 +153,40 @@ class AdminPagesTest extends TestCase
             ->assertHeader('content-type', 'text/csv; charset=UTF-8');
     }
 
-    public function test_wheel_design_duration_is_fixed_at_eight_seconds(): void
+    public function test_wheel_preview_shows_the_active_campaigns_real_segments(): void
+    {
+        $this->actingAs($this->admin(), 'web');
+        $campaign = \App\Models\Campaign::current();
+        Prize::factory()->for($campaign)->create(['name' => 'Preview Prize', 'segment_count' => 3, 'is_active' => true]);
+
+        Livewire::test(WheelDesign::class)
+            ->assertSee('Preview Prize')
+            ->assertSee('3 slots')
+            ->assertSee('data-wheel-preview', false);
+    }
+
+    public function test_reset_modal_close_button_closes_the_reset_modal(): void
     {
         $this->actingAs($this->admin(), 'web');
 
-        Livewire::test(WheelDesign::class)
-            ->assertSet('animation_duration_ms', 8000)
-            ->set('animation_duration_ms', 11000)
+        Livewire::test(\App\Livewire\Admin\Users::class)
+            ->call('confirmReset')
+            ->assertSee("\$set('showResetModal', false)\" aria-label=\"Close\"", false);
+    }
+
+    public function test_live_view_settings_save_only_working_options(): void
+    {
+        $this->actingAs($this->admin(), 'web');
+
+        Livewire::test(\App\Livewire\Admin\LiveViewSettings::class)
+            ->assertDontSee('Idle message')
+            ->set('cta_enabled', true)
+            ->set('cta_color', 'grape')
             ->call('save')
-            ->assertHasErrors(['animation_duration_ms']);
+            ->assertHasNoErrors();
+
+        $this->assertTrue((bool) \App\Support\Settings::get('live_view.cta_enabled'));
+        $this->assertSame('grape', \App\Support\Settings::get('live_view.cta_color'));
     }
 
     public function test_prize_can_be_marked_as_voucher_with_expiry_override(): void

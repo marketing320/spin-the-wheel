@@ -3,6 +3,7 @@ import { createWheel } from './wheel-scene';
 import { SpinController } from './spin-controller';
 import { fireConfetti } from './confetti-controller';
 import { subscribeToSpins } from './live-sync';
+import { setFitText, showPointerPrize } from './pointer-prize';
 
 // ---------------------------------------------------------------------------
 // Idle spin pace — degrees per second the wheel slowly rotates while nobody
@@ -10,6 +11,9 @@ import { subscribeToSpins } from './live-sync';
 // no other changes needed. Rebuild with `npm run build` after editing.
 // ---------------------------------------------------------------------------
 const IDLE_SPIN_SPEED_DEG_PER_SEC = 12;
+
+// Nobody can scroll an event screen, so show the next few and count the rest.
+const QUEUE_ROWS = 4;
 
 function initLiveView() {
     const configElement = document.getElementById('live-config');
@@ -24,6 +28,7 @@ function initLiveView() {
     const reveal = document.getElementById('prize-reveal');
     const revealName = document.getElementById('reveal-prize-name');
     const revealRarity = document.getElementById('reveal-rarity');
+    const revealPlayer = document.getElementById('reveal-player');
     const revealImage = document.getElementById('reveal-prize-image');
     const queueCount = document.getElementById('queue-count');
     const queueList = document.getElementById('queue-list');
@@ -39,25 +44,8 @@ function initLiveView() {
     const liveContent = document.getElementById('live-content');
     const slideEls = idleSlideshow ? Array.from(idleSlideshow.querySelectorAll('.idle-slide')) : [];
 
-    // Live prize display above the pointer — shows whatever is under it.
-    const prizeChip = document.getElementById('pointer-prize-chip');
-    const prizeImage = document.getElementById('pointer-prize-image');
-    const prizeIcon = document.getElementById('pointer-prize-icon');
-    const prizeName = document.getElementById('pointer-prize-name');
     let currentSegments = config.segments || [];
-
-    function showSegment(index) {
-        const seg = currentSegments[index];
-        if (!seg || !prizeName) return;
-        prizeName.textContent = seg.label || '';
-        if (prizeChip) prizeChip.style.background = seg.color || '#0e75bc';
-        if (prizeImage && prizeIcon) {
-            const hasImage = Boolean(seg.image);
-            prizeImage.classList.toggle('hidden', !hasImage);
-            prizeIcon.classList.toggle('hidden', hasImage);
-            if (hasImage) prizeImage.src = seg.image;
-        }
-    }
+    const showSegment = (index) => showPointerPrize(currentSegments[index]);
 
     // Idle animation: a slow continuous rotation while nobody is spinning,
     // so the wheel is never just sitting still. Runs on its own rAF loop,
@@ -177,26 +165,34 @@ function initLiveView() {
         if (!queueList) return;
         queueList.replaceChildren();
 
-        if (!Array.isArray(queue.players) || queue.players.length === 0) {
-            const empty = document.createElement('li');
-            empty.className = 'text-slate-400';
-            empty.textContent = 'No players waiting';
-            queueList.appendChild(empty);
+        const players = Array.isArray(queue.players) ? queue.players : [];
+        const addNote = (text) => {
+            const note = document.createElement('li');
+            note.className = 'font-bold text-stage-300';
+            note.textContent = text;
+            queueList.appendChild(note);
+        };
+
+        if (players.length === 0) {
+            addNote('No one in line. Your turn could be next!');
             return;
         }
 
-        queue.players.forEach((queuedPlayer) => {
+        players.slice(0, QUEUE_ROWS).forEach((queuedPlayer) => {
             const row = document.createElement('li');
-            row.className = 'flex items-center gap-3 rounded-lg bg-slate-100 px-3 py-2';
+            row.className = 'flex items-center gap-3 rounded-lg bg-stage-700 px-3 py-2';
             const position = document.createElement('span');
-            position.className = 'font-display text-xs text-brand-600';
+            position.className = 'font-display text-[.75em] text-sun-500';
             position.textContent = `#${queuedPlayer.position}`;
             const name = document.createElement('span');
-            name.className = 'min-w-0 truncate font-semibold text-slate-700';
+            name.className = 'min-w-0 truncate font-bold text-white';
             name.textContent = queuedPlayer.name || 'Player';
             row.append(position, name);
             queueList.appendChild(row);
         });
+
+        const waiting = Math.max(Number(queue.count) || 0, players.length) - QUEUE_ROWS;
+        if (waiting > 0) addNote(`+ ${waiting} more waiting`);
     }
 
     function toIdle() {
@@ -215,8 +211,12 @@ function initLiveView() {
         if (!data) return;
         if (revealedSpinId === data.spin_session_id) return;
         revealedSpinId = data.spin_session_id;
-        if (revealName) revealName.textContent = data.prize_name || 'A prize!';
-        if (revealRarity) revealRarity.textContent = data.prize_rarity || '';
+        setFitText(revealName, data.prize_name || 'A prize!');
+        if (revealPlayer) revealPlayer.textContent = playerName?.textContent || '';
+        if (revealRarity) {
+            revealRarity.textContent = data.prize_rarity || '';
+            revealRarity.classList.toggle('hidden', !data.prize_rarity);
+        }
         if (revealImage) {
             revealImage.classList.toggle('hidden', !data.prize_image);
             if (data.prize_image) revealImage.src = data.prize_image;

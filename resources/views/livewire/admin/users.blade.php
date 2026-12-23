@@ -1,13 +1,13 @@
 <div>
     <x-admin.page-header title="Users" subtitle="Manage back-office accounts for admins and the sales team.">
-        <input type="search" wire:model.live.debounce.400ms="search" placeholder="Search name or email…" class="field !py-2 text-sm sm:w-56">
+        <input type="search" wire:model.live.debounce.400ms="search" aria-label="Search users" placeholder="Search name or email…" class="field !py-2 text-sm sm:w-56">
         <button wire:click="create" class="btn-primary !py-2 text-sm">+ New user</button>
     </x-admin.page-header>
 
     <div class="glass overflow-hidden rounded-2xl">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
-                <thead class="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+                <thead class="border-b border-slate-200 text-xs text-slate-600">
                     <tr>
                         <th class="px-4 py-3">Name</th>
                         <th class="px-4 py-3">Email</th>
@@ -23,7 +23,7 @@
                                 <div class="font-semibold text-slate-900">
                                     {{ $user->name }}
                                     @if ($user->id === $currentUserId)
-                                        <span class="ml-1 text-xs font-medium text-slate-400">(you)</span>
+                                        <span class="ml-1 text-xs font-medium text-slate-600">(you)</span>
                                     @endif
                                 </div>
                             </td>
@@ -41,22 +41,22 @@
                                     @endunless
                                 </div>
                             </td>
-                            <td class="px-4 py-3 text-xs text-slate-500">{{ $user->created_at?->format('M j, Y') ?? '—' }}</td>
+                            <td class="px-4 py-3 text-xs text-slate-600">{{ $user->created_at?->format('M j, Y') ?? '—' }}</td>
                             <td class="px-4 py-3">
                                 <div class="flex items-center justify-end gap-2">
-                                    <button wire:click="edit({{ $user->id }})" class="text-xs font-semibold text-brand-700 hover:text-brand-600">Edit</button>
+                                    <button wire:click="edit({{ $user->id }})" class="row-action text-brand-700 hover:text-brand-600">Edit</button>
                                     @if ($user->id !== $currentUserId)
                                         <button wire:click="delete({{ $user->id }})"
                                                 data-swal-confirm-title="Delete user?"
                                                 data-swal-confirm="Delete {{ $user->email }}? This cannot be undone."
                                                 data-swal-confirm-button="Delete"
-                                                class="text-xs font-semibold text-rose-700 hover:text-rose-800">Delete</button>
+                                                class="row-action text-rose-700 hover:text-rose-800">Delete</button>
                                     @endif
                                 </div>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="px-4 py-10 text-center text-slate-500">No users found.</td></tr>
+                        <tr><td colspan="5" class="px-4 py-10 text-center text-slate-600">No users found.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -71,7 +71,7 @@
     <div class="mt-8 rounded-2xl border-2 border-rose-300 bg-rose-50 p-5">
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div class="max-w-xl">
-                <h3 class="flex items-center gap-2 font-display text-base font-bold text-rose-800">
+                <h3 class="flex items-center gap-2 font-display text-sm font-bold leading-relaxed text-rose-800">
                     <i data-lucide="alert-triangle" class="h-5 w-5"></i> Reset campaign data
                 </h3>
                 <p class="mt-1 text-sm text-rose-700">
@@ -96,27 +96,27 @@
     <x-admin.modal :show="$showModal" :title="$editingId ? 'Edit user' : 'New user'">
         <form wire:submit="save" class="space-y-4">
             <div>
-                <label class="label">Name</label>
-                <input type="text" wire:model="name" class="field">
-                @error('name') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
+                <label class="label" for="users-name">Name</label>
+                <input id="users-name" type="text" wire:model="name" class="field">
+                @error('name') <p role="alert" class="field-error">{{ $message }}</p> @enderror
             </div>
             <div>
-                <label class="label">Email</label>
-                <input type="email" wire:model="email" class="field">
-                @error('email') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
+                <label class="label" for="users-email">Email</label>
+                <input id="users-email" type="email" wire:model="email" class="field">
+                @error('email') <p role="alert" class="field-error">{{ $message }}</p> @enderror
             </div>
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                    <label class="label">Password</label>
-                    <input type="password" wire:model="password" class="field" autocomplete="new-password">
-                    @error('password') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
+                    <label class="label" for="users-password">Password</label>
+                    <input id="users-password" type="password" wire:model="password" class="field" autocomplete="new-password">
+                    @error('password') <p role="alert" class="field-error">{{ $message }}</p> @enderror
                     @if ($editingId)
-                        <p class="mt-1 text-xs text-slate-500">Leave blank to keep the current password.</p>
+                        <p class="mt-1 text-xs text-slate-600">Leave blank to keep the current password.</p>
                     @endif
                 </div>
                 <div>
-                    <label class="label">Confirm password</label>
-                    <input type="password" wire:model="password_confirmation" class="field" autocomplete="new-password">
+                    <label class="label" for="users-password-confirmation">Confirm password</label>
+                    <input id="users-password-confirmation" type="password" wire:model="password_confirmation" class="field" autocomplete="new-password">
                 </div>
             </div>
             <div>
@@ -131,8 +131,8 @@
                         Admin — full access, including user management
                     </label>
                 </div>
-                @error('is_staff') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
-                @error('is_admin') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
+                @error('is_staff') <p role="alert" class="field-error">{{ $message }}</p> @enderror
+                @error('is_admin') <p role="alert" class="field-error">{{ $message }}</p> @enderror
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" wire:click="$set('showModal', false)" class="btn-ghost !py-2 text-sm">Cancel</button>
@@ -142,15 +142,15 @@
     </x-admin.modal>
 
     {{-- Reset confirmation --}}
-    <x-admin.modal :show="$showResetModal" :title="'Reset campaign data'">
+    <x-admin.modal :show="$showResetModal" :title="'Reset campaign data'" closes="showResetModal">
         <div class="space-y-4">
             <div class="rounded-xl border-2 border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-800">
                 This deletes every player and all play history across the whole app. There is no undo.
             </div>
             <div>
-                <label class="label">Type <span class="font-mono font-bold">RESET</span> to confirm</label>
-                <input type="text" wire:model="resetConfirm" class="field" placeholder="RESET" autocomplete="off">
-                @error('resetConfirm') <p class="mt-1 text-sm text-rose-700">{{ $message }}</p> @enderror
+                <label class="label" for="users-resetConfirm">Type <span class="font-mono font-bold">RESET</span> to confirm</label>
+                <input id="users-resetConfirm" type="text" wire:model="resetConfirm" class="field" placeholder="RESET" autocomplete="off">
+                @error('resetConfirm') <p role="alert" class="field-error">{{ $message }}</p> @enderror
             </div>
             <div class="flex justify-end gap-2 pt-1">
                 <button type="button" wire:click="$set('showResetModal', false)" class="btn-ghost !py-2 text-sm">Cancel</button>

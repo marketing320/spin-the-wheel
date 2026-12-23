@@ -1,6 +1,6 @@
 <div>
     <x-admin.page-header title="Players" subtitle="Registered participants and their form responses.">
-        <input type="search" wire:model.live.debounce.400ms="search" placeholder="Search email or name…" class="field !py-2 text-sm sm:w-64">
+        <input type="search" wire:model.live.debounce.400ms="search" aria-label="Search players" placeholder="Search email or name…" class="field !py-2 text-sm sm:w-64">
     </x-admin.page-header>
 
     {{-- Bulk selection + export toolbar --}}
@@ -34,11 +34,11 @@
     <div class="glass overflow-hidden rounded-2xl">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
-                <thead class="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+                <thead class="border-b border-slate-200 text-xs text-slate-600">
                     <tr>
                         <th class="w-10 px-4 py-3">
                             <input type="checkbox" wire:model.live="selectAllMatching"
-                                   title="Select all {{ $total }} players matching the search"
+                                   aria-label="Select all {{ $total }} players matching the search"
                                    class="h-4 w-4 rounded accent-brand-500">
                         </th>
                         <th class="px-4 py-3">Email</th>
@@ -57,13 +57,13 @@
                                 @if ($selectAllMatching)
                                     <input type="checkbox" checked disabled class="h-4 w-4 rounded accent-brand-500 opacity-60">
                                 @else
-                                    <input type="checkbox" value="{{ $player->id }}" wire:model.live="selected" class="h-4 w-4 rounded accent-brand-500">
+                                    <input type="checkbox" value="{{ $player->id }}" aria-label="Select {{ $player->email }}" wire:model.live="selected" class="h-4 w-4 rounded accent-brand-500">
                                 @endif
                             </td>
                             <td class="px-4 py-3">
                                 <div class="font-semibold text-slate-900">{{ $player->email }}</div>
                                 @if ($player->display_name)
-                                    <div class="text-xs text-slate-500">{{ $player->display_name }}</div>
+                                    <div class="text-xs text-slate-600">{{ $player->display_name }}</div>
                                 @endif
                             </td>
                             <td class="px-4 py-3">
@@ -75,13 +75,13 @@
                             </td>
                             <td class="px-4 py-3 text-slate-600">
                                 @if ($player->form_completed_at)
-                                    <i data-lucide="check" class="h-4 w-4 text-emerald-800"></i>
+                                    <i data-lucide="check" class="h-4 w-4 text-emerald-800"></i><span class="sr-only">Completed</span>
                                 @else
-                                    <span class="text-slate-500">—</span>
+                                    <span class="text-slate-600">—</span>
                                 @endif
                             </td>
                             <td class="px-4 py-3 text-slate-600">{{ $player->spin_sessions_count }}</td>
-                            <td class="px-4 py-3 text-xs text-slate-500">
+                            <td class="px-4 py-3 text-xs text-slate-600">
                                 {{ $player->last_spin_at?->diffForHumans() ?? 'Never' }}
                             </td>
                             <td class="px-4 py-3">
@@ -92,25 +92,25 @@
                                         <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span> Online
                                     </span>
                                 @else
-                                    <span class="text-xs text-slate-500">{{ $player->last_seen_at?->diffForHumans() ?? 'Offline' }}</span>
+                                    <span class="text-xs text-slate-600">{{ $player->last_seen_at?->diffForHumans() ?? 'Offline' }}</span>
                                 @endif
                             </td>
                             <td class="px-4 py-3">
                                 <div class="flex items-center justify-end gap-2">
-                                    <button wire:click="view({{ $player->id }})" class="text-xs font-semibold text-brand-700 hover:text-brand-600">View</button>
+                                    <button wire:click="view({{ $player->id }})" class="row-action text-brand-700 hover:text-brand-600">View</button>
                                     <button wire:click="toggleBlock({{ $player->id }})"
                                             data-swal-confirm-title="{{ $player->isBlocked() ? 'Unblock player?' : 'Block player?' }}"
                                             data-swal-confirm="{{ $player->isBlocked() ? 'Allow this player to spin again?' : 'Block this player from spinning?' }}"
                                             data-swal-confirm-button="{{ $player->isBlocked() ? 'Unblock' : 'Block' }}"
                                             data-swal-confirm-tone="{{ $player->isBlocked() ? 'primary' : 'danger' }}"
-                                            class="text-xs font-semibold {{ $player->isBlocked() ? 'text-emerald-800 hover:text-emerald-900' : 'text-rose-700 hover:text-rose-800' }}">
+                                            class="row-action {{ $player->isBlocked() ? 'text-emerald-800 hover:text-emerald-900' : 'text-rose-700 hover:text-rose-800' }}">
                                         {{ $player->isBlocked() ? 'Unblock' : 'Block' }}
                                     </button>
                                 </div>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="8" class="px-4 py-10 text-center text-slate-500">No players found.</td></tr>
+                        <tr><td colspan="8" class="px-4 py-10 text-center text-slate-600">No players found.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -137,7 +137,7 @@
                         <div class="label">Verification</div>
                         @if ($viewingPlayer->otp_verified && $viewingPlayer->email_verified_at)
                             <span class="pill bg-emerald-50 text-emerald-800 ring-1 ring-emerald-300">Verified</span>
-                            <div class="mt-1 text-xs text-slate-500">{{ $viewingPlayer->email_verified_at->format('M j, Y g:i A') }}</div>
+                            <div class="mt-1 text-xs text-slate-600">{{ $viewingPlayer->email_verified_at->format('M j, Y g:i A') }}</div>
                         @else
                             <span class="pill bg-slate-100 text-slate-700">Unverified</span>
                         @endif
@@ -158,19 +158,19 @@
                     @if ($response && ! empty($response->responses))
                         <div class="glass rounded-xl p-3 text-sm">
                             @if ($response->campaign)
-                                <div class="mb-2 text-xs text-slate-500">{{ $response->campaign->name }}</div>
+                                <div class="mb-2 text-xs text-slate-600">{{ $response->campaign->name }}</div>
                             @endif
                             <dl class="space-y-1.5">
                                 @foreach ($response->responses as $key => $value)
                                     <div class="flex gap-3">
-                                        <dt class="w-40 shrink-0 text-slate-500">{{ $key }}</dt>
+                                        <dt class="w-40 shrink-0 text-slate-600">{{ $key }}</dt>
                                         <dd class="text-slate-900">{{ is_array($value) ? implode(', ', $value) : $value }}</dd>
                                     </div>
                                 @endforeach
                             </dl>
                         </div>
                     @else
-                        <p class="text-sm text-slate-500">No form response submitted.</p>
+                        <p class="text-sm text-slate-600">No form response submitted.</p>
                     @endif
                 </div>
 
@@ -179,7 +179,7 @@
                     @if ($viewingPlayer->spinSessions->isNotEmpty())
                         <div class="glass rounded-xl">
                             <table class="w-full text-left text-xs">
-                                <thead class="border-b border-slate-200 uppercase tracking-wider text-slate-500">
+                                <thead class="border-b border-slate-200 uppercase tracking-wider text-slate-600">
                                     <tr>
                                         <th class="px-3 py-2">#</th>
                                         <th class="px-3 py-2">Status</th>
@@ -189,16 +189,16 @@
                                 <tbody class="divide-y divide-slate-200">
                                     @foreach ($viewingPlayer->spinSessions as $session)
                                         <tr>
-                                            <td class="px-3 py-2 text-slate-500">{{ $session->id }}</td>
+                                            <td class="px-3 py-2 text-slate-600">{{ $session->id }}</td>
                                             <td class="px-3 py-2 text-slate-600">{{ ucfirst($session->status) }}</td>
-                                            <td class="px-3 py-2 text-slate-500">{{ $session->started_at?->format('M j, Y g:i A') ?? '—' }}</td>
+                                            <td class="px-3 py-2 text-slate-600">{{ $session->started_at?->format('M j, Y g:i A') ?? '—' }}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
                             </table>
                         </div>
                     @else
-                        <p class="text-sm text-slate-500">No spins yet.</p>
+                        <p class="text-sm text-slate-600">No spins yet.</p>
                     @endif
                 </div>
 

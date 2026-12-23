@@ -32,13 +32,10 @@ class Settings
 
             'live_view.show_player_name' => true,
             'live_view.show_masked_email' => true,
-            'live_view.idle_message' => 'Waiting for the next lucky player…',
-            'live_view.branding' => config('app.name'),
             'live_view.auto_reset_seconds' => 12,
 
             // Constant CTA banner shown below the branding bar while idle.
             'live_view.cta_enabled' => false,
-            'live_view.cta_message' => '',
             'live_view.cta_color' => 'sun',
 
             // Full-screen idle banner slideshow for /front-view only.

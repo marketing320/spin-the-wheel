@@ -2,21 +2,22 @@
     <x-admin.page-header title="Redeem Voucher" subtitle="Scan or enter a customer's voucher code to review and redeem it." />
 
     @if ($error)
-        <div class="mb-4 rounded-xl border-2 border-rose-300 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+        <div role="alert" class="mb-4 rounded-xl border-2 border-rose-700 bg-rose-50 px-4 py-3 text-base font-bold text-rose-800">
             {{ $error }}
         </div>
     @endif
 
     @if (! $pending)
-        <div class="glass rounded-2xl p-5">
+        <div class="glass max-w-3xl p-5">
             <form wire:submit="lookup" class="flex flex-col gap-3 sm:flex-row">
                 <input
                     type="text"
                     wire:model="codeInput"
                     autofocus
                     autocomplete="off"
-                    placeholder="Scan or type the voucher code…"
-                    class="field flex-1 font-display uppercase tracking-widest"
+                    aria-label="Voucher code"
+                    placeholder="Scan or type the voucher code"
+                    class="field flex-1 !py-4 text-xl font-bold uppercase tracking-wider placeholder:text-base placeholder:font-semibold placeholder:normal-case placeholder:tracking-normal"
                 >
                 <button type="submit" class="btn-primary whitespace-nowrap">
                     <i data-lucide="search" class="h-4 w-4"></i> Look up
@@ -35,7 +36,7 @@
             </div>
         </div>
     @else
-        <div class="card" wire:key="pending-{{ $pending['voucher_id'] }}"
+        <div class="card max-w-3xl" wire:key="pending-{{ $pending['voucher_id'] }}"
              x-data="{
                 expiresAt: new Date(@js($pending['expires_at'])).getTime(),
                 remaining: '',
@@ -56,12 +57,12 @@
                     @if ($pending['prize_image'])
                         <img src="{{ $pending['prize_image'] }}" alt="" class="h-full w-full object-cover">
                     @else
-                        <i data-lucide="gift" class="h-8 w-8 text-slate-400"></i>
+                        <i data-lucide="gift" class="h-8 w-8 text-slate-600"></i>
                     @endif
                 </div>
                 <div class="min-w-0 flex-1">
-                    <div class="font-display text-lg font-bold text-slate-900">{{ $pending['prize_name'] ?? 'Prize' }}</div>
-                    <div class="font-display text-sm tracking-widest text-brand-600">{{ $pending['code'] }}</div>
+                    <div class="font-display text-base font-bold leading-relaxed text-slate-900">{{ $pending['prize_name'] ?? 'Prize' }}</div>
+                    <div class="mt-1 font-mono text-lg font-bold tracking-wider text-brand-700">{{ $pending['code'] }}</div>
                 </div>
                 @if ($pending['status'] === 'redeemed')
                     <span class="pill bg-emerald-50 text-emerald-800 ring-1 ring-emerald-300">Already redeemed</span>
@@ -88,7 +89,7 @@
             </div>
 
             @unless ($pending['redeemable'])
-                <p class="mt-3 text-sm text-slate-500">This voucher can no longer be redeemed.</p>
+                <p class="mt-3 text-sm text-slate-600">This voucher can no longer be redeemed.</p>
             @endunless
 
             <div class="mt-5 flex justify-end gap-2">
