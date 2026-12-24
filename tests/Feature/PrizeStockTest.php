@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\Event;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class PhysicalStockTest extends TestCase
+class PrizeStockTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -78,7 +78,7 @@ class PhysicalStockTest extends TestCase
     {
         $row = app(StockService::class)->summary($this->campaign)->firstWhere('prize.id', $prize->id);
 
-        return [$row['in_hand'], $row['to_win'], $row['to_collect'], $row['unclaimed'], $row['handed_out']];
+        return [$row['in_stock'], $row['to_win'], $row['won'], $row['expired'], $row['redeemed']];
     }
 
     public function test_customer_code_then_item_hands_it_over_and_moves_the_stock(): void
@@ -152,7 +152,8 @@ class PhysicalStockTest extends TestCase
             $this->scan($voucher->code)->assertSee('Do not hand out.')->assertDontSee('wire:click="handOver', false);
         }
 
-        $this->assertSame([-1, 'Item not scanned'], [StockMovement::sole()->quantity, StockMovement::sole()->note]);
+        $this->assertSame([['Keycap', -1, 'Item not scanned'], ['RM10', -1, null]], StockMovement::orderBy('id')->get()
+            ->map(fn ($move) => [$move->item_name, $move->quantity, $move->note])->all());
     }
 
     public function test_the_code_leaves_the_customers_screens_once_redeemed(): void
@@ -256,6 +257,26 @@ class PhysicalStockTest extends TestCase
 
         $this->assertSame([25, 7], [$bag->fresh()->inventory_quantity, $bag->fresh()->weight]);
         $this->assertSame([26, 25, 1, 0, 0], $this->counts($bag));
+    }
+
+    public function test_vouchers_are_counted_and_stocked_like_physical_items(): void
+    {
+        $voucherPrize = $this->item('RM10 Voucher', 20, ['type' => Prize::TYPE_VOUCHER]);
+        $this->assertSame([20, 20, 0, 0, 0], $this->counts($voucherPrize));
+
+        $voucher = $this->win($voucherPrize);
+        $this->assertSame([20, 19, 1, 0, 0], $this->counts($voucherPrize));
+
+        $this->scan($voucher->code)->call('handOver', $voucher->id);
+        $this->assertSame([19, 19, 0, 0, 1], $this->counts($voucherPrize));
+
+        app(VoucherService::class)->undoRedemption($voucher->fresh(), $this->staff);
+        $this->assertSame([20, 19, 1, 0, 0], $this->counts($voucherPrize));
+
+        Livewire::test(Stock::class)->assertSee('RM10 Voucher')->assertSee('Keycap')
+            ->set('prizeId', $voucherPrize->id)->set('quantity', '5')->call('receive')->assertHasNoErrors();
+        $this->assertSame([25, 24, 1, 0, 0], $this->counts($voucherPrize));
+        $this->assertSame([-1, 1, 5], StockMovement::orderBy('id')->pluck('quantity')->all());
     }
 
     public function test_page_access(): void

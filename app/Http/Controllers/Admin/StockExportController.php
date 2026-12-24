@@ -19,7 +19,7 @@ class StockExportController extends Controller
 
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Time', 'Item', 'Change', 'Type', 'Staff', 'Prize code', 'Customer email', 'Customer name', 'Note']);
+            fputcsv($out, ['Time', 'Prize', 'Change', 'Type', 'Staff', 'Prize code', 'Customer email', 'Customer name', 'Note']);
 
             $query->chunk(500, function ($movements) use ($out) {
                 foreach ($movements as $m) {

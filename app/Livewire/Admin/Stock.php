@@ -3,7 +3,6 @@
 namespace App\Livewire\Admin;
 
 use App\Models\Campaign;
-use App\Models\Prize;
 use App\Models\StockMovement;
 use App\Services\StockService;
 use Illuminate\Support\Facades\Auth;
@@ -11,7 +10,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
 
-/** Physical stock: what should be in hand, deliveries, and every movement. */
+/** Stock of every prize: what is left, new stock coming in, and every movement. */
 #[Layout('components.layouts.admin', ['title' => 'Stock'])]
 class Stock extends Component
 {
@@ -32,12 +31,12 @@ class Stock extends Component
             'prizeId' => 'required|integer',
             'quantity' => 'required|integer|min:1|max:'.StockService::MAX_RECEIVE,
             'note' => 'nullable|string|max:255',
-        ], attributes: ['prizeId' => 'item']);
+        ], attributes: ['prizeId' => 'prize']);
 
-        $prize = Campaign::current()?->prizes()->where('type', Prize::TYPE_PHYSICAL)->find($this->prizeId);
+        $prize = Campaign::current()?->prizes()->find($this->prizeId);
 
         if (! $prize?->tracksStock()) {
-            $this->addError('prizeId', 'Stock is not tracked for this item. An admin can turn it on in Prizes.');
+            $this->addError('prizeId', 'Stock is not tracked for this prize. An admin can turn it on in Prizes.');
 
             return;
         }

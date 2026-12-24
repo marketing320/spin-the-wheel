@@ -90,12 +90,16 @@ class VoucherService
 
             $prize = $locked->prize;
 
+            $note = null;
+
             if (! $prize->isVoucher()) {
                 if ($itemCode !== null) {
                     $this->checkItem($prize, $itemCode);
                 }
-                $this->stock->handOut($locked, $prize, $staff, $itemCode === null ? 'Item not scanned' : 'Item scanned');
+                $note = $itemCode === null ? 'Item not scanned' : 'Item scanned';
             }
+
+            $this->stock->handOut($locked, $prize, $staff, $note);
 
             $locked->forceFill([
                 'status' => Voucher::STATUS_REDEEMED,
@@ -108,8 +112,8 @@ class VoucherService
     }
 
     /**
-     * Reverse a redemption made by mistake: the winner's code works again and a
-     * physical item goes back into stock. Returns false if there is nothing to
+     * Reverse a redemption made by mistake: the winner's code works again and
+     * the prize goes back into stock. Returns false if there is nothing to
      * undo, so two admins pressing at once only do it once.
      */
     public function undoRedemption(Voucher $voucher, User $admin): bool
@@ -121,9 +125,7 @@ class VoucherService
                 return false;
             }
 
-            if (! $locked->prize->isVoucher()) {
-                $this->stock->undoHandOut($locked, $locked->prize, $admin);
-            }
+            $this->stock->undoHandOut($locked, $locked->prize, $admin);
 
             $locked->forceFill([
                 'status' => Voucher::STATUS_PENDING,
