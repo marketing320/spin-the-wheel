@@ -20,7 +20,7 @@
                     @endif
 
                     @if ($prize->redemption_message)
-                        <div class="mt-5 rounded-xl border border-info-line bg-info-soft p-4 text-left text-base text-body">
+                        <div data-while-usable @class(['mt-5 rounded-xl border border-info-line bg-info-soft p-4 text-left text-base text-body', 'hidden' => $voucher && ! $voucher->isRedeemable()])>
                             <h2 class="mb-1.5 text-sm !text-info">How to redeem</h2>
                             {{ $prize->redemption_message }}
                         </div>

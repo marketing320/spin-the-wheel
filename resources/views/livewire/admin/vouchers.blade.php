@@ -1,5 +1,5 @@
 <div>
-    <x-admin.page-header title="Prize Codes" subtitle="Every winner's code, who claimed it and when, and expired prizes to put back on the wheel.">
+    <x-admin.page-header title="Prize Codes" subtitle="Every winner's code, who redeemed it and when, and expired prizes to put back on the wheel.">
         <input type="search" wire:model.live.debounce.400ms="search" aria-label="Search prize codes" placeholder="Search code, prize or customer…" class="field !py-2 text-sm sm:w-64">
         @if ($isAdmin)
             @if ($counts['expired'] > 0)
@@ -23,7 +23,7 @@
         $tabs = [
             'all' => 'All',
             'pending' => 'Active',
-            'redeemed' => 'Claimed',
+            'redeemed' => 'Redeemed',
             'expired' => 'Expired',
             'rotated' => 'Rotated',
         ];
@@ -51,7 +51,7 @@
                         <th class="px-4 py-3">Customer</th>
                         <th class="px-4 py-3">Status</th>
                         <th class="px-4 py-3">Expires</th>
-                        <th class="px-4 py-3">Claimed</th>
+                        <th class="px-4 py-3">Redeemed</th>
                         @if ($isAdmin)<th class="px-4 py-3 text-right">Actions</th>@endif
                     </tr>
                 </thead>
@@ -75,7 +75,7 @@
                             <td class="px-4 py-3">
                                 @switch($status)
                                     @case('redeemed')
-                                        <span class="pill bg-success-soft text-success ring-1 ring-success-line">Claimed</span>
+                                        <span class="pill bg-success-soft text-success ring-1 ring-success-line">Redeemed</span>
                                         @break
                                     @case('rotated')
                                         <span class="pill bg-info-soft text-info ring-1 ring-info-line">Rotated</span>
@@ -95,6 +95,9 @@
                                 @else
                                     —
                                 @endif
+                                @if ($undo = collect($v->undo_log)->last())
+                                    <div class="mt-1 text-warn">Undone {{ \Illuminate\Support\Carbon::parse($undo['undone_at'])->format('M j, g:i A') }} by {{ $undo['undone_by'] }}</div>
+                                @endif
                             </td>
                             @if ($isAdmin)
                                 <td class="px-4 py-3">
@@ -107,6 +110,14 @@
                                                     data-swal-confirm-tone="primary"
                                                     class="row-action text-info hover:text-info">
                                                 Rotate to wheel
+                                            </button>
+                                        @elseif ($status === 'redeemed')
+                                            <button wire:click="undo({{ $v->id }})"
+                                                    data-swal-confirm-title="Undo this redemption?"
+                                                    data-swal-confirm="Only undo if the customer does not have the prize. Their code {{ $v->code }} will work again."
+                                                    data-swal-confirm-button="Undo"
+                                                    class="row-action text-danger hover:text-danger">
+                                                Undo
                                             </button>
                                         @else
                                             <span class="text-xs text-muted">—</span>

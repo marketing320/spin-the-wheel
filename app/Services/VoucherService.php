@@ -74,7 +74,8 @@ class VoucherService
      * Redeem a voucher on behalf of a staff member. Locks the row so two
      * cashiers can't redeem the same code at once.
      *
-     * @param  string|null  $itemCode  barcode scanned on a physical item
+     * @param  string|null  $itemCode  barcode scanned on a physical item. Scanning
+     *                                 is optional, but what is scanned must match.
      *
      * @throws VoucherException when the voucher is not currently redeemable.
      */
@@ -90,8 +91,10 @@ class VoucherService
             $prize = $locked->prize;
 
             if (! $prize->isVoucher()) {
-                $this->checkItem($prize, $itemCode);
-                $this->stock->handOut($locked, $prize, $staff);
+                if ($itemCode !== null) {
+                    $this->checkItem($prize, $itemCode);
+                }
+                $this->stock->handOut($locked, $prize, $staff, $itemCode === null ? 'Item not scanned' : 'Item scanned');
             }
 
             $locked->forceFill([
@@ -105,15 +108,45 @@ class VoucherService
     }
 
     /**
+     * Reverse a redemption made by mistake: the winner's code works again and a
+     * physical item goes back into stock. Returns false if there is nothing to
+     * undo, so two admins pressing at once only do it once.
+     */
+    public function undoRedemption(Voucher $voucher, User $admin): bool
+    {
+        return DB::transaction(function () use ($voucher, $admin) {
+            $locked = Voucher::whereKey($voucher->id)->lockForUpdate()->first();
+
+            if (! $locked?->isRedeemed()) {
+                return false;
+            }
+
+            if (! $locked->prize->isVoucher()) {
+                $this->stock->undoHandOut($locked, $locked->prize, $admin);
+            }
+
+            $locked->forceFill([
+                'status' => Voucher::STATUS_PENDING,
+                'undo_log' => [...($locked->undo_log ?? []), [
+                    'undone_at' => now()->toDateTimeString(),
+                    'undone_by' => $admin->name,
+                    'redeemed_at' => $locked->redeemed_at?->toDateTimeString(),
+                    'redeemed_by' => $locked->redeemedByUser?->name,
+                ]],
+                'redeemed_at' => null,
+                'redeemed_by' => null,
+            ])->save();
+
+            return true;
+        });
+    }
+
+    /**
      * @throws VoucherException unless the scanned barcode is this prize's own.
      */
-    protected function checkItem(Prize $prize, ?string $itemCode): void
+    protected function checkItem(Prize $prize, string $itemCode): void
     {
         $scanned = ItemCode::normalize($itemCode);
-
-        if ($scanned === '') {
-            throw VoucherException::itemScanRequired();
-        }
 
         if ($scanned !== $prize->itemCode()) {
             throw VoucherException::wrongItem($prize->name, $this->findItem($scanned, $prize->campaign_id)?->name);

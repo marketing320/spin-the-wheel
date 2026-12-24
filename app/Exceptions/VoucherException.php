@@ -21,7 +21,7 @@ class VoucherException extends RuntimeException
         return new self('not_found', $message);
     }
 
-    public static function alreadyRedeemed(string $message = 'This prize has already been claimed.'): self
+    public static function alreadyRedeemed(string $message = 'This prize has already been redeemed.'): self
     {
         return new self('already_redeemed', $message);
     }
@@ -34,11 +34,6 @@ class VoucherException extends RuntimeException
     public static function notRedeemable(string $message = 'This code cannot be used.'): self
     {
         return new self('not_redeemable', $message);
-    }
-
-    public static function itemScanRequired(): self
-    {
-        return new self('item_scan_required', 'Scan the item before handing it over.');
     }
 
     public static function wrongItem(string $expected, ?string $scanned): self

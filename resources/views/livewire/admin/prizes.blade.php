@@ -203,7 +203,7 @@
                         <option value="physical">Physical</option>
                         <option value="voucher">Voucher</option>
                     </select>
-                    <p class="mt-1 text-xs text-muted">Every winner gets a one-time QR code. For physical prizes, staff also scan the item.</p>
+                    <p class="mt-1 text-xs text-muted">Every winner gets a one-time QR code. For physical prizes, staff can also scan the item.</p>
                     @error('type') <p role="alert" class="field-error">{{ $message }}</p> @enderror
                 </div>
                 @if ($type === 'voucher')

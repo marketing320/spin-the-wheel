@@ -29,9 +29,19 @@ class StockService
         });
     }
 
-    public function handOut(Voucher $voucher, Prize $prize, User $staff): void
+    public function handOut(Voucher $voucher, Prize $prize, User $staff, ?string $note = null): void
     {
-        $this->log($prize, StockMovement::TYPE_OUT, -1, $staff, null, $voucher);
+        $this->log($prize, StockMovement::TYPE_OUT, -1, $staff, $note, $voucher);
+    }
+
+    public function undoHandOut(Voucher $voucher, Prize $prize, User $admin): void
+    {
+        // One live handover per code is a database rule, so the undone one
+        // keeps the code as text instead and frees the slot.
+        $handOut = StockMovement::where('voucher_id', $voucher->id)->first();
+        $handOut?->update(['voucher_id' => null, 'note' => "{$voucher->code} (undone later)"]);
+
+        $this->log($prize, StockMovement::TYPE_UNDO, 1, $admin, $voucher->code);
     }
 
     /** Record a count an admin typed over on the Prizes page. */

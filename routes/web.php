@@ -33,8 +33,12 @@ Route::get('/roadshow-live', [LiveViewController::class, 'roadshow'])->name('roa
 // (full takeover) instead of the idle-spinning wheel.
 Route::get('/front-view', [LiveViewController::class, 'frontView'])->name('front-view');
 
-// Voucher code images — the code itself is the secret, so these render on
-// the fly without an auth gate (same pattern as a password-reset link).
+// A winner's ticket and its code images — the code itself is the secret, so
+// these have no auth gate (same pattern as a password-reset link). The ticket is
+// polled by every phone showing one, so it skips the session.
+Route::get('/voucher/{code}/ticket', [VoucherCodeController::class, 'ticket'])
+    ->withoutMiddleware('web')
+    ->name('voucher.ticket');
 Route::get('/voucher/{code}/qr', [VoucherCodeController::class, 'qr'])->name('voucher.qr');
 Route::get('/voucher/{code}/barcode', [VoucherCodeController::class, 'barcode'])->name('voucher.barcode');
 

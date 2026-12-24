@@ -68,12 +68,8 @@ class VoucherReminderTest extends TestCase
                 ->set('codeInput', $voucher->code)
                 ->call('lookup')
                 ->assertSet('pending.staff_redemption_reminder', $message)
-                ->assertDispatched(
-                    'voucher-reminder',
-                    title: 'Staff redemption reminder',
-                    message: $message,
-                )
-                ->call('confirmRedeem');
+                ->assertSee($message)
+                ->call('handOver', $voucher->id);
 
             $voucher->refresh();
             $this->assertSame(Voucher::STATUS_REDEEMED, $voucher->status);

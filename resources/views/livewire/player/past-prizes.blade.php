@@ -1,4 +1,5 @@
-<div class="w-full max-w-lg">
+{{-- A redeemed ticket stays a moment, then moves to Earlier wins. --}}
+<div class="w-full max-w-lg" x-data x-on:prize-ticket-changed.window="setTimeout(() => $wire.$refresh(), 6000)">
     <div class="mb-6 text-center">
         <h1 class="text-3xl leading-tight italic text-heading">My Prizes</h1>
     </div>

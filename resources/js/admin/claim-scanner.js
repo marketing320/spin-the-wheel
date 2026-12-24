@@ -1,7 +1,7 @@
 import { Html5Qrcode, Html5QrcodeSupportedFormats as Format } from 'html5-qrcode';
 
 /**
- * Camera scanner for the staff Claim Prize page. Reads the winner's QR code or
+ * Camera scanner for the staff Redeem Prize page. Reads the winner's QR code or
  * barcode, and the retail barcodes found on packaging. Each new code becomes a
  * `code-scanned` window event, which the blade view forwards to Livewire.
  *

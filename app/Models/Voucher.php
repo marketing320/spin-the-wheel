@@ -30,6 +30,7 @@ class Voucher extends Model
         'expires_at',
         'redeemed_at',
         'redeemed_by',
+        'undo_log',
         'rotated_at',
     ];
 
@@ -37,6 +38,7 @@ class Voucher extends Model
         'expires_at' => 'datetime',
         'redeemed_at' => 'datetime',
         'rotated_at' => 'datetime',
+        'undo_log' => 'array',
     ];
 
     public function spinResult(): BelongsTo
@@ -98,6 +100,16 @@ class Voucher extends Model
         return $this->status === self::STATUS_PENDING
             && $this->redeemed_at === null
             && ! $this->expires_at->isPast();
+    }
+
+    /** What the winner sees: pending (usable), redeemed or expired. */
+    public function publicStatus(): string
+    {
+        return match (true) {
+            $this->isRedeemed() => self::STATUS_REDEEMED,
+            $this->isRedeemable() => self::STATUS_PENDING,
+            default => self::STATUS_EXPIRED,
+        };
     }
 
     /**

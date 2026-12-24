@@ -134,17 +134,10 @@
             <div class="p-5">
                 <div class="fit-box"><div id="result-prize-name" class="fit-text font-bold text-heading" style="--fit-max:1.75rem">—</div></div>
                 <div id="result-rarity" class="mt-3 flex justify-center"></div>
-                <p id="result-message" class="mt-3 text-base text-body"></p>
+                <p id="result-message" data-while-usable class="mt-3 text-base text-body"></p>
 
-                {{-- The one-time code: scannable + a live countdown to expiry. --}}
-                <div id="result-voucher" class="ticket mt-4 hidden">
-                    <img id="result-voucher-qr" src="" alt="QR code for your prize" class="mx-auto h-40 w-40 rounded-lg bg-white p-2">
-                    <img id="result-voucher-barcode" src="" alt="Barcode for your prize" class="mx-auto mt-3 h-18 w-full max-w-72 rounded-lg bg-white px-5 py-2">
-                    <div id="result-voucher-code" class="mt-3 font-display text-lg font-bold tracking-wider text-heading">—</div>
-                    <p class="mt-2 text-sm font-bold text-body">Show this to staff to get your prize.</p>
-                    <div class="mt-3 text-xs font-bold text-muted">Expires in</div>
-                    <div id="result-voucher-countdown" class="mt-1 font-display text-2xl font-bold tabular-nums text-gold-300">00:00:00</div>
-                </div>
+                {{-- The winner's ticket, filled in and kept up to date by prize-ticket.js. --}}
+                <div id="result-voucher" class="mt-4 hidden"></div>
 
                 <a id="result-link" href="#" class="btn-primary mt-5 w-full">View prize <i data-lucide="arrow-right" class="h-4 w-4"></i></a>
             </div>

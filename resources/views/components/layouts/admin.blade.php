@@ -5,7 +5,7 @@
     $groups = [
         'Event day' => [
             ['admin.dashboard', 'Dashboard', 'layout-dashboard', false],
-            ['admin.redeem', 'Claim Prize', 'scan-line', false],
+            ['admin.redeem', 'Redeem Prize', 'scan-line', false],
             ['admin.stock', 'Stock', 'package', false],
             ['admin.vouchers', 'Prize Codes', 'ticket', false],
             ['admin.spins', 'Spin History', 'history', false],

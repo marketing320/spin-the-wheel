@@ -6,6 +6,7 @@ use App\Events\SpinCompleted;
 use App\Livewire\Admin\Prizes;
 use App\Livewire\Admin\RedeemVoucher;
 use App\Livewire\Admin\Stock;
+use App\Livewire\Admin\Vouchers;
 use App\Models\Campaign;
 use App\Models\Player;
 use App\Models\Prize;
@@ -18,6 +19,7 @@ use App\Services\SpinLockService;
 use App\Services\SpinService;
 use App\Services\StockService;
 use App\Services\VoucherRotationService;
+use App\Services\VoucherService;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
@@ -85,10 +87,10 @@ class PhysicalStockTest extends TestCase
         $this->assertTrue($voucher->expires_at->equalTo($this->campaign->fresh()->ends_at));
         $this->assertSame([10, 9, 1, 0, 0], $this->counts($this->keycap));
 
-        $this->scan($voucher->code)->assertSee('Step 2 of 2: Scan the Keycap')->assertDontSee('Confirm Redeem');
+        $this->scan($voucher->code)->assertSee('Or scan the barcode on the Keycap');
         $this->assertFalse($voucher->fresh()->isRedeemed());
 
-        $this->scan($voucher->code, $this->keycap->itemCode())->assertSet('pending', null)->assertSee('Keycap handed over');
+        $this->scan($voucher->code, $this->keycap->itemCode())->assertSet('pending', null)->assertSee('Redeemed: Keycap');
 
         $this->assertTrue($voucher->fresh()->isRedeemed());
         $this->assertSame([9, 9, 0, 0, 1], $this->counts($this->keycap));
@@ -103,10 +105,10 @@ class PhysicalStockTest extends TestCase
         $first = $this->scan($voucher->code);
         $second = $this->scan($voucher->code);
 
-        $first->set('codeInput', $this->keycap->itemCode())->call('scan')->assertSee('handed over');
+        $first->set('codeInput', $this->keycap->itemCode())->call('scan')->assertSee('Redeemed: Keycap');
         // A second counter that had already opened the same code.
-        $second->set('codeInput', $this->keycap->itemCode())->call('scan')->assertSet('error', 'This prize has already been claimed.');
-        $this->scan($voucher->code, $this->keycap->itemCode())->assertSee('Already claimed. Do not hand out.')->assertSee('Aina')->assertNotDispatched('voucher-reminder');
+        $second->set('codeInput', $this->keycap->itemCode())->call('scan')->assertSet('error', 'This prize has already been redeemed.');
+        $this->scan($voucher->code, $this->keycap->itemCode())->assertSee('Already redeemed. Do not hand out.')->assertSee('Aina')->assertDontSee('Check the invoice.');
 
         $this->assertSame(1, StockMovement::count());
         $this->expectException(UniqueConstraintViolationException::class);
@@ -120,13 +122,99 @@ class PhysicalStockTest extends TestCase
 
         $this->scan($voucher->code, $bag->itemCode())->assertSet('error', 'Wrong item. This customer won Keycap, but you scanned Shopping Bag.');
         $this->scan($voucher->code, '999')->assertSet('error', 'That barcode does not match. This customer won Keycap.');
-        $this->scan($voucher->code)->call('confirmRedeem')->assertSet('error', 'Scan the item before handing it over.');
+        $this->scan($voucher->code, '')->assertSet('error', 'Scan or type the barcode on the item, or press Hand over.');
         // The customer's code read twice by the camera is not an item.
-        $this->scan($voucher->code, $voucher->code)->assertSet('error', null)->assertSet('pending.code', $voucher->code);
+        Livewire::test(RedeemVoucher::class)->set('codeInput', $voucher->code)->call('scan', true)
+            ->set('codeInput', $voucher->code)->call('scan', true)
+            ->assertSet('error', null)->assertSet('pending.code', $voucher->code);
+        $this->scan($voucher->code, $voucher->code)->assertSee('the customer&#039;s code again', false);
         $this->scan($bag->itemCode())->assertSet('error', "That is the barcode on the Shopping Bag. Scan the customer's QR code first.");
 
         $this->assertFalse($voucher->fresh()->isRedeemed());
         $this->assertSame(0, StockMovement::count());
+    }
+
+    public function test_one_press_redeems_vouchers_and_physical_prizes_the_same_way(): void
+    {
+        $voucherPrize = Prize::factory()->for($this->campaign)->create(['name' => 'RM10', 'type' => Prize::TYPE_VOUCHER]);
+
+        foreach ([$this->keycap, $voucherPrize] as $prize) {
+            $voucher = $this->win($prize);
+            $page = $this->scan($voucher->code)->assertSee('Hand over')->assertSee($prize->name);
+            $this->assertFalse($voucher->fresh()->isRedeemed());
+
+            // A button press for a prize no longer on screen does nothing.
+            $page->call('handOver', $voucher->id + 100);
+            $this->assertFalse($voucher->fresh()->isRedeemed());
+
+            $page->call('handOver', $voucher->id)->assertSet('pending', null)->assertSee("Redeemed: {$prize->name}");
+            $this->assertTrue($voucher->fresh()->isRedeemed());
+            $this->scan($voucher->code)->assertSee('Already redeemed. Do not hand out.')->assertDontSee('wire:click="handOver', false);
+        }
+
+        $this->assertSame([-1, 'Item not scanned'], [StockMovement::sole()->quantity, StockMovement::sole()->note]);
+    }
+
+    public function test_the_code_leaves_the_customers_screens_once_redeemed(): void
+    {
+        foreach ([Prize::TYPE_PHYSICAL, Prize::TYPE_VOUCHER] as $type) {
+            $voucher = $this->win($this->item("Prize {$type}", 5, ['type' => $type, 'redemption_message' => 'Show this QR code']));
+            $qr = route('voucher.qr', $voucher->code);
+            $ticket = fn (string $status) => $this->getJson(route('voucher.ticket', ['code' => $voucher->code, 'status' => $status]))->assertOk();
+            $pages = [route('spin.result', $voucher->spinResult->spin_session_id), route('player.prizes')];
+            $this->actingAs($voucher->player, 'player')->withHeader('User-Agent', 'iPhone Mobile');
+
+            foreach ($pages as $page) {
+                $this->get($page)->assertOk()->assertSee($qr, false);
+            }
+            $this->get($qr)->assertOk();
+            $this->assertStringContainsString($qr, $ticket('')->json('html'));
+            $ticket('pending')->assertExactJson(['status' => 'pending', 'html' => null]);
+
+            app(VoucherService::class)->redeem($voucher, $this->staff);
+
+            $html = $ticket('pending')->assertJsonPath('status', 'redeemed')->json('html');
+            $this->assertStringContainsString('Redeemed', $html);
+            $this->assertStringNotContainsString('<img', $html);
+            foreach ($pages as $page) {
+                $this->get($page)->assertOk()->assertDontSee($qr, false)->assertSee('Redeemed');
+            }
+            $this->get($qr)->assertStatus(410);
+            $this->get(route('voucher.barcode', $voucher->code))->assertStatus(410);
+        }
+    }
+
+    public function test_an_expired_code_leaves_the_customers_screen_too(): void
+    {
+        $voucher = $this->win($this->keycap);
+        $this->travel(6)->days();
+
+        $html = $this->getJson(route('voucher.ticket', ['code' => $voucher->code, 'status' => 'pending']))->assertJsonPath('status', 'expired')->json('html');
+        $this->assertStringNotContainsString('<img', $html);
+        $this->get(route('voucher.qr', $voucher->code))->assertStatus(410);
+    }
+
+    public function test_only_admins_can_undo_and_the_code_then_works_once_more(): void
+    {
+        $voucher = $this->win($this->keycap);
+        $this->scan($voucher->code)->call('handOver', $voucher->id);
+
+        Livewire::test(Vouchers::class)->assertDontSee('Undo')->call('undo', $voucher->id)->assertForbidden();
+        $this->assertTrue($voucher->fresh()->isRedeemed());
+
+        $this->actingAs(User::factory()->create(['is_admin' => true, 'name' => 'Boss']), 'web');
+        $page = Livewire::test(Vouchers::class)->assertSee('Undo')->call('undo', $voucher->id)->call('undo', $voucher->id)->assertSee('by Boss');
+
+        $this->assertTrue($voucher->fresh()->isRedeemable());
+        $this->assertSame([10, 9, 1, 0, 0], $this->counts($this->keycap));
+        $this->assertSame(['Aina', 'Boss'], [$voucher->fresh()->undo_log[0]['redeemed_by'], $voucher->fresh()->undo_log[0]['undone_by']]);
+        $this->assertSame([-1, 1], StockMovement::orderBy('id')->pluck('quantity')->all());
+
+        $this->scan($voucher->code, $this->keycap->itemCode())->assertSee('Redeemed: Keycap');
+        $this->scan($voucher->code)->assertSee('Already redeemed.');
+        $this->assertSame(-1, (int) StockMovement::sum('quantity'));
+        $this->get(route('admin.vouchers'))->assertOk();
+        $this->get(route('admin.stock'))->assertOk()->assertSee('Undone');
     }
 
     public function test_an_expired_code_cannot_collect_and_the_item_counts_as_unclaimed(): void
@@ -139,15 +227,6 @@ class PhysicalStockTest extends TestCase
 
         app(VoucherRotationService::class)->rotate($voucher->fresh());
         $this->assertSame([10, 10, 0, 0, 0], $this->counts($this->keycap));
-    }
-
-    public function test_vouchers_need_no_item_scan(): void
-    {
-        $voucher = $this->win(Prize::factory()->for($this->campaign)->create(['type' => Prize::TYPE_VOUCHER]));
-
-        $this->scan($voucher->code)->assertSee('Confirm Redeem')->call('confirmRedeem')->assertSet('error', null);
-        $this->assertTrue($voucher->fresh()->isRedeemed());
-        $this->assertSame(0, StockMovement::count());
     }
 
     public function test_the_public_screen_never_receives_the_code_but_the_winner_does(): void
@@ -208,7 +287,7 @@ class PhysicalStockTest extends TestCase
         $edit($bag, 'ITEM-00001')->assertHasErrors('item_barcode');
 
         $voucher = $this->win($this->keycap);
-        $this->scan($voucher->code, '0012345678905')->assertSee('handed over');
+        $this->scan($voucher->code, '0012345678905')->assertSee('Redeemed: Keycap');
     }
 
     public function test_editing_a_prize_does_not_undo_stock_that_moved_meanwhile(): void

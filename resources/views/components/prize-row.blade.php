@@ -17,7 +17,7 @@
         </div>
     </div>
     @if ($muted && $voucher)
-        <span @class(['pill shrink-0 ring-1', 'bg-success-soft text-success ring-success-line' => $voucher->isRedeemed(), 'bg-danger-soft text-danger ring-danger-line' => ! $voucher->isRedeemed()])>{{ $voucher->isRedeemed() ? ($prize?->isVoucher() ? 'Redeemed' : 'Collected') : 'Expired' }}</span>
+        <span @class(['pill shrink-0 ring-1', 'bg-success-soft text-success ring-success-line' => $voucher->isRedeemed(), 'bg-danger-soft text-danger ring-danger-line' => ! $voucher->isRedeemed()])>{{ $voucher->isRedeemed() ? 'Redeemed' : 'Expired' }}</span>
     @elseif ($prize)
         <x-rarity-badge :rarity="$prize->rarity" class="shrink-0" />
     @endif

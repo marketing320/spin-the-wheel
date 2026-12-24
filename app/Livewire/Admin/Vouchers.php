@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Models\Voucher;
 use App\Services\VoucherRotationService;
+use App\Services\VoucherService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
@@ -55,6 +56,18 @@ class Vouchers extends Component
         $this->dispatch('admin-toast', message: $rotated
             ? "{$voucher->code} rotated back onto the wheel."
             : 'That code is no longer eligible to rotate.');
+    }
+
+    /** Reverse a redemption made by mistake; the winner's code works again. */
+    public function undo(int $id, VoucherService $vouchers): void
+    {
+        $this->authorizeAdmin();
+
+        $voucher = Voucher::find($id);
+
+        $this->dispatch('admin-toast', message: $voucher && $vouchers->undoRedemption($voucher, Auth::guard('web')->user())
+            ? "{$voucher->code} is no longer redeemed. The customer can use it again until it expires."
+            : 'That code is not redeemed.');
     }
 
     public function rotateAllExpired(): void

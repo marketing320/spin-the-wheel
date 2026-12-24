@@ -52,7 +52,7 @@ class CampaignResetService
             $stats = [
                 // Handovers go with the wins; deliveries and corrections stay,
                 // because those items are still real.
-                'handovers' => StockMovement::where('type', StockMovement::TYPE_OUT)->delete(),
+                'handovers' => StockMovement::whereIn('type', [StockMovement::TYPE_OUT, StockMovement::TYPE_UNDO])->delete(),
                 'vouchers' => Voucher::query()->delete(),
                 'spin_results' => SpinResult::query()->delete(),
                 'spin_invoices' => SpinInvoice::query()->delete(),

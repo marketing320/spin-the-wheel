@@ -1,5 +1,6 @@
 import './echo';
 import './sweet-alerts';
+import './prize-ticket';
 import { fireConfetti } from './spin/confetti-controller';
 
 /**

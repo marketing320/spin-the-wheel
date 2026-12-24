@@ -12,6 +12,9 @@ class StockMovement extends Model
 
     public const TYPE_OUT = 'out';
 
+    /** An admin undid a redemption, so the item came back. */
+    public const TYPE_UNDO = 'undo';
+
     /** An admin corrected the count on the Prizes page. */
     public const TYPE_ADJUST = 'adjust';
 
@@ -48,6 +51,7 @@ class StockMovement extends Model
         return match ($this->type) {
             self::TYPE_IN => 'Stock in',
             self::TYPE_OUT => 'Handed out',
+            self::TYPE_UNDO => 'Undone',
             default => 'Correction',
         };
     }

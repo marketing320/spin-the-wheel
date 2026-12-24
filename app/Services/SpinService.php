@@ -279,8 +279,7 @@ class SpinService
             'redemption_message' => $prize?->redemption_message,
             'voucher_code' => $voucher?->code,
             'voucher_expires_at' => $voucher?->expires_at?->toIso8601String(),
-            'voucher_qr_url' => $voucher ? route('voucher.qr', $voucher->code) : null,
-            'voucher_barcode_url' => $voucher ? route('voucher.barcode', $voucher->code) : null,
+            'voucher_ticket_url' => $voucher ? route('voucher.ticket', $voucher->code) : null,
             'completed_at_server' => optional($session->completed_at ?? now())->toIso8601String(),
             'server_time' => now()->toIso8601String(),
         ];
@@ -295,7 +294,7 @@ class SpinService
     protected function publicCompletedPayload(SpinSession $session): array
     {
         return Arr::except($this->buildCompletedPayload($session), [
-            'voucher_code', 'voucher_expires_at', 'voucher_qr_url', 'voucher_barcode_url',
+            'voucher_code', 'voucher_expires_at', 'voucher_ticket_url',
         ]);
     }
 
