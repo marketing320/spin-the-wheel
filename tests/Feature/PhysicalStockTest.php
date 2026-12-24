@@ -87,7 +87,7 @@ class PhysicalStockTest extends TestCase
         $this->assertTrue($voucher->expires_at->equalTo($this->campaign->fresh()->ends_at));
         $this->assertSame([10, 9, 1, 0, 0], $this->counts($this->keycap));
 
-        $this->scan($voucher->code)->assertSee('Or scan the barcode on the Keycap');
+        $this->scan($voucher->code)->assertSee('role="dialog"', false)->assertSee('Or scan the barcode on the item')->assertSee('Hand over');
         $this->assertFalse($voucher->fresh()->isRedeemed());
 
         $this->scan($voucher->code, $this->keycap->itemCode())->assertSet('pending', null)->assertSee('Redeemed: Keycap');
@@ -107,8 +107,8 @@ class PhysicalStockTest extends TestCase
 
         $first->set('codeInput', $this->keycap->itemCode())->call('scan')->assertSee('Redeemed: Keycap');
         // A second counter that had already opened the same code.
-        $second->set('codeInput', $this->keycap->itemCode())->call('scan')->assertSet('error', 'This prize has already been redeemed.');
-        $this->scan($voucher->code, $this->keycap->itemCode())->assertSee('Already redeemed. Do not hand out.')->assertSee('Aina')->assertDontSee('Check the invoice.');
+        $second->set('codeInput', $this->keycap->itemCode())->call('scan')->assertSee('Already redeemed')->assertSee('with Aina')->assertSet('done', null);
+        $this->scan($voucher->code, $this->keycap->itemCode())->assertSee('Do not hand out.')->assertSee('Aina')->assertDontSee('Check the invoice.');
 
         $this->assertSame(1, StockMovement::count());
         $this->expectException(UniqueConstraintViolationException::class);
@@ -149,7 +149,7 @@ class PhysicalStockTest extends TestCase
 
             $page->call('handOver', $voucher->id)->assertSet('pending', null)->assertSee("Redeemed: {$prize->name}");
             $this->assertTrue($voucher->fresh()->isRedeemed());
-            $this->scan($voucher->code)->assertSee('Already redeemed. Do not hand out.')->assertDontSee('wire:click="handOver', false);
+            $this->scan($voucher->code)->assertSee('Do not hand out.')->assertDontSee('wire:click="handOver', false);
         }
 
         $this->assertSame([-1, 'Item not scanned'], [StockMovement::sole()->quantity, StockMovement::sole()->note]);
@@ -211,7 +211,7 @@ class PhysicalStockTest extends TestCase
         $this->assertSame([-1, 1], StockMovement::orderBy('id')->pluck('quantity')->all());
 
         $this->scan($voucher->code, $this->keycap->itemCode())->assertSee('Redeemed: Keycap');
-        $this->scan($voucher->code)->assertSee('Already redeemed.');
+        $this->scan($voucher->code)->assertSee('Already redeemed');
         $this->assertSame(-1, (int) StockMovement::sum('quantity'));
         $this->get(route('admin.vouchers'))->assertOk();
         $this->get(route('admin.stock'))->assertOk()->assertSee('Undone');
@@ -222,7 +222,7 @@ class PhysicalStockTest extends TestCase
         $voucher = $this->win($this->keycap);
         $this->travel(6)->days();
 
-        $this->scan($voucher->code, $this->keycap->itemCode())->assertSee('Expired. Do not hand out.');
+        $this->scan($voucher->code, $this->keycap->itemCode())->assertSee('Do not hand out.');
         $this->assertSame([10, 9, 0, 1, 0], $this->counts($this->keycap));
 
         app(VoucherRotationService::class)->rotate($voucher->fresh());

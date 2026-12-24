@@ -114,7 +114,9 @@ document.addEventListener('click', (event) => {
 window.addEventListener('claim-scanner', (event) => {
     expected = Boolean(event.detail?.on);
     sync();
-    if (expected && !wanted) requestAnimationFrame(() => document.getElementById('claim-code')?.focus());
+    // Never focus Hand over: a stray Enter from a scanner would press it.
+    const target = expected ? !wanted && 'claim-code' : 'redeem-popup';
+    if (target) requestAnimationFrame(() => document.getElementById(target)?.focus({ preventScroll: true }));
 });
 
 document.addEventListener('livewire:navigating', () => {

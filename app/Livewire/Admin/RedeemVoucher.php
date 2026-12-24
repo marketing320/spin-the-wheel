@@ -14,7 +14,7 @@ use Livewire\Component;
 /**
  * Staff-facing redemption, the same for every prize: scan (camera or hardware
  * barcode scanner) or type the winner's code, check the prize + privacy-masked
- * customer details, press Hand over. For a physical prize, scanning the item
+ * customer details in the popup, press Hand over. For a physical prize, scanning the item
  * finishes it too, and refuses the wrong item.
  */
 #[Layout('components.layouts.admin', ['title' => 'Redeem Prize'])]
@@ -27,9 +27,13 @@ class RedeemVoucher extends Component
     /** The last completed claim, shown until the next scan. */
     public ?string $success = null;
 
-    /** @var array<string, mixed>|null */
+    /** @var array<string, mixed>|null  the prize in the popup */
     #[Locked]
     public ?array $pending = null;
+
+    /** @var array{key: string, prize: string, image: string}|null  the "Redeemed!" popup */
+    #[Locked]
+    public ?array $done = null;
 
     /** One entry point for every scan: the customer's code, then the item. */
     public function scan(VoucherService $vouchers, bool $fromCamera = false): void
@@ -73,6 +77,7 @@ class RedeemVoucher extends Component
     {
         $this->error = null;
         $this->success = null;
+        $this->done = null;
         $this->pending = null;
 
         $code = trim($this->codeInput);
@@ -108,7 +113,6 @@ class RedeemVoucher extends Component
             'masked_full_name' => $masked['full_name'],
             'masked_phone' => $masked['phone'],
             'invoice_number' => $voucher->spinResult?->spinSession?->invoice?->invoice_number,
-            'expires_at' => $voucher->expires_at->toIso8601String(),
             'expires_at_human' => $voucher->expires_at->format('M j, Y g:i A'),
             'redeemable' => $voucher->isRedeemable(),
             'status' => $voucher->isRedeemed() ? 'redeemed' : ($voucher->isExpired() ? 'expired' : 'pending'),
@@ -133,6 +137,7 @@ class RedeemVoucher extends Component
         $this->pending = null;
         $this->error = null;
         $this->success = null;
+        $this->done = null;
         $this->codeInput = '';
         $this->syncScanner();
     }
@@ -153,18 +158,27 @@ class RedeemVoucher extends Component
             $voucher = Voucher::find($this->pending['voucher_id']) ?? throw VoucherException::notFound();
             $vouchers->redeem($voucher, $staff, $itemCode);
         } catch (VoucherException $e) {
-            // After a wrong item, the right one can still be scanned.
+            // Redeemed at another counter or expired since it was scanned: show
+            // that popup instead. After a wrong item, the right one can follow.
             if ($e->reason !== 'wrong_item') {
-                $this->cancel();
+                $this->codeInput = $this->pending['code'];
+                $this->lookup($vouchers);
+
+                return;
             }
             $this->error = $e->getMessage();
 
             return;
         }
 
-        $message = "Redeemed: {$this->pending['prize_name']}. Code {$voucher->code} can't be used again.";
+        $prize = $this->pending;
         $this->cancel();
-        $this->success = $message;
+        $this->success = "Redeemed: {$prize['prize_name']}. Code {$prize['code']} can't be used again.";
+        $this->done = [
+            'key' => $prize['code'].now()->getTimestampMs(),
+            'prize' => $prize['prize_name'],
+            'image' => $prize['prize_image'],
+        ];
     }
 
     /** Tells the camera and the scan box whether a scan is expected. */
