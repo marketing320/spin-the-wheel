@@ -12,6 +12,7 @@ use App\Models\SpinInvoice;
 use App\Models\SpinQueueEntry;
 use App\Models\SpinResult;
 use App\Models\SpinSession;
+use App\Models\StockMovement;
 use App\Models\Voucher;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -49,6 +50,9 @@ class CampaignResetService
             // Delete children before parents so the wipe works regardless of
             // FK cascade rules.
             $stats = [
+                // Handovers go with the wins; deliveries and corrections stay,
+                // because those items are still real.
+                'handovers' => StockMovement::where('type', StockMovement::TYPE_OUT)->delete(),
                 'vouchers' => Voucher::query()->delete(),
                 'spin_results' => SpinResult::query()->delete(),
                 'spin_invoices' => SpinInvoice::query()->delete(),

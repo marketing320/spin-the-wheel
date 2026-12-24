@@ -3,6 +3,8 @@
 use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\Admin\PlayerExportController;
 use App\Http\Controllers\Admin\SpinExportController;
+use App\Http\Controllers\Admin\StockExportController;
+use App\Http\Controllers\Admin\StockLabelController;
 use App\Http\Controllers\Admin\VoucherExportController;
 use App\Livewire\Admin\Campaigns;
 use App\Livewire\Admin\ChangePassword;
@@ -19,6 +21,7 @@ use App\Livewire\Admin\RedeemVoucher;
 use App\Livewire\Admin\Settings;
 use App\Livewire\Admin\Spins;
 use App\Livewire\Admin\Users;
+use App\Livewire\Admin\Stock;
 use App\Livewire\Admin\Vouchers;
 use App\Livewire\Admin\WheelDesign;
 use Illuminate\Support\Facades\Route;
@@ -39,6 +42,8 @@ Route::prefix('admin')->group(function () {
         // Voucher list + redemption history. Read-only + privacy-masked for
         // staff; the rotate tools inside are gated to admins in the component.
         Route::get('/vouchers', Vouchers::class)->name('admin.vouchers');
+        Route::get('/stock', Stock::class)->name('admin.stock');
+        Route::get('/stock/labels', StockLabelController::class)->name('admin.stock.labels');
 
         // Self-service: any signed-in back-office user may change their own password.
         Route::get('/account/password', ChangePassword::class)->name('admin.account.password');
@@ -56,6 +61,7 @@ Route::prefix('admin')->group(function () {
         Route::get('/front-view', FrontViewBanner::class)->name('admin.front-view');
         Route::get('/players', Players::class)->name('admin.players');
         Route::get('/players/export', [PlayerExportController::class, 'export'])->name('admin.players.export');
+        Route::get('/stock/export', StockExportController::class)->name('admin.stock.export');
         Route::get('/vouchers/export', [VoucherExportController::class, 'export'])->name('admin.vouchers.export');
         Route::get('/settings', Settings::class)->name('admin.settings');
     });

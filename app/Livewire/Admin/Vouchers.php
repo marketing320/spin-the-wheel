@@ -16,7 +16,7 @@ use Livewire\WithPagination;
  * bulk-rotate / CSV-export tools; staff get a read-only, privacy-masked list
  * (their day-to-day use is the "Redeemed" history tab).
  */
-#[Layout('components.layouts.admin', ['title' => 'Vouchers'])]
+#[Layout('components.layouts.admin', ['title' => 'Prize Codes'])]
 class Vouchers extends Component
 {
     use WithPagination;
@@ -53,8 +53,8 @@ class Vouchers extends Component
         $rotated = app(VoucherRotationService::class)->rotate($voucher);
 
         $this->dispatch('admin-toast', message: $rotated
-            ? "Voucher {$voucher->code} rotated back onto the wheel."
-            : 'That voucher is no longer eligible to rotate.');
+            ? "{$voucher->code} rotated back onto the wheel."
+            : 'That code is no longer eligible to rotate.');
     }
 
     public function rotateAllExpired(): void
@@ -67,7 +67,7 @@ class Vouchers extends Component
         $count = app(VoucherRotationService::class)->rotateExpiredUnused();
 
         $this->resetPage();
-        $this->dispatch('admin-toast', message: "Rotated {$count} expired voucher(s) back onto the wheel.");
+        $this->dispatch('admin-toast', message: "Rotated {$count} expired prize(s) back onto the wheel.");
     }
 
     private function authorizeAdmin(): void
@@ -122,7 +122,7 @@ class Vouchers extends Component
 
         $vouchers = $this->baseQuery()
             ->with([
-                'prize:id,name,rarity',
+                'prize:id,name,rarity,type',
                 'player:id,email,display_name',
                 'campaign:id,name',
                 'redeemedByUser:id,name',

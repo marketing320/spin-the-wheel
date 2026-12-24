@@ -453,7 +453,11 @@ export function initPlayerPage() {
     async function completeMySpin(result) {
         if (!mySpinId) return;
         showResult(result || {});
-        await post(config.routes.complete.replace('SPIN_ID', mySpinId));
+        const url = config.routes.complete.replace('SPIN_ID', mySpinId);
+        // Only this request returns the winner's code; the public channel and
+        // the spin payload never carry it.
+        const { data } = await post(url).catch(() => ({ data: {} }));
+        if (data.result) showVoucher(data.result);
     }
 
     async function onSpinClick() {

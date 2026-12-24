@@ -191,15 +191,18 @@ class TechResetRoadshowTest extends TestCase
         $this->get(route('admin.spins', ['search' => 'INV-1001']))->assertOk()->assertSee($player->email);
     }
 
-    public function test_physical_prizes_show_the_invoice_without_a_code(): void
+    public function test_physical_prizes_show_the_invoice_and_a_code_until_the_event_ends(): void
     {
         $this->campaign->prizes()->where('name', '!=', 'White Shopping Bag')->update(['is_active' => false]);
         $player = Player::factory()->create();
         $this->submitForm($player, 'INV-1001');
         $session = $this->spin($player);
 
-        $this->assertSame(0, Voucher::count());
-        $this->get(route('spin.result', $session))->assertSee('White Shopping Bag')->assertSee('INV-1001');
+        $voucher = Voucher::sole();
+        $this->assertSame('2027-01-03 23:59:59', $voucher->expires_at->toDateTimeString());
+        $this->assertSame("Check the customer's invoice is RM300 or above.", $voucher->staff_redemption_reminder);
+        $this->get(route('spin.result', $session))
+            ->assertSee('White Shopping Bag')->assertSee('INV-1001')->assertSee($voucher->code);
         $this->get(route('spin'))->assertOk()->assertSee('Enter invoice number');
     }
 

@@ -1,41 +1,62 @@
-<div x-data x-on:voucher-scanned.window="$wire.set('codeInput', $event.detail.code); $wire.call('lookup')">
-    <x-admin.page-header title="Redeem Voucher" subtitle="Scan or enter a customer's voucher code to review and redeem it." />
+<div x-data x-on:code-scanned.window="$wire.set('codeInput', $event.detail.code, false); $wire.call('scan')">
+    <x-admin.page-header title="Claim Prize" subtitle="Scan the customer's QR code. For a physical prize, scan the item too." />
 
     @if ($error)
-        <div role="alert" class="mb-4 rounded-xl border-2 border-danger-line bg-danger-soft px-4 py-3 text-base font-bold text-danger">
+        <div role="alert" class="mb-4 max-w-3xl rounded-xl border-2 border-danger-line bg-danger-soft px-4 py-3 text-base font-bold text-danger">
             {{ $error }}
+        </div>
+    @elseif ($success)
+        <div role="status" class="mb-4 flex max-w-3xl items-center gap-3 rounded-xl border-2 border-success-line bg-success-soft px-4 py-3 text-base font-bold text-success">
+            <i data-lucide="circle-check" class="h-6 w-6 shrink-0"></i> {{ $success }}
         </div>
     @endif
 
-    @if (! $pending)
-        <div class="glass max-w-3xl p-5">
-            <form wire:submit="lookup" class="flex flex-col gap-3 sm:flex-row">
-                <input
-                    type="text"
-                    wire:model="codeInput"
-                    autofocus
-                    autocomplete="off"
-                    aria-label="Voucher code"
-                    placeholder="Scan or type the voucher code"
-                    class="field flex-1 !py-4 text-xl font-bold uppercase tracking-wider placeholder:text-base placeholder:font-semibold placeholder:normal-case placeholder:tracking-normal"
-                >
-                <button type="submit" class="btn-primary whitespace-nowrap">
-                    <i data-lucide="search" class="h-4 w-4"></i> Look up
-                </button>
-            </form>
+    @if ($pending && ! $pending['redeemable'])
+        <div role="alert" class="mb-4 max-w-3xl rounded-xl border-2 border-danger-line bg-danger-soft px-4 py-4 text-danger">
+            <div class="font-display text-xl font-bold">{{ $pending['status'] === 'redeemed' ? 'Already claimed. Do not hand out.' : 'Expired. Do not hand out.' }}</div>
+            <p class="mt-1 text-base font-semibold">
+                @if ($pending['claimed_at'])
+                    Claimed on {{ $pending['claimed_at'] }}{{ $pending['claimed_by'] ? ' with '.$pending['claimed_by'] : '' }}.
+                @elseif ($pending['status'] !== 'redeemed')
+                    This code stopped working on {{ $pending['expires_at_human'] }}.
+                @endif
+            </p>
+        </div>
+    @endif
 
-            {{-- Hardware barcode scanners act as a keyboard: focusing the field
-                 above and scanning "types" the code + Enter, submitting the
-                 form automatically. The camera scanner below is an alternative
-                 for staff without a dedicated scanner. --}}
-            <div class="mt-4 border-t-2 border-line pt-4" wire:ignore>
-                <button type="button" id="redeem-scanner-toggle" class="btn-ghost text-sm">
-                    <i data-lucide="camera" class="h-4 w-4"></i> Scan with camera
-                </button>
-                <div id="redeem-scanner-region" class="hidden mt-3 max-w-sm overflow-hidden rounded-xl border-2 border-gold-500"></div>
+    {{-- Kept in the page at every step, so the camera can stay on between the
+         customer's code and the item. --}}
+    <div @class(['glass mb-4 max-w-3xl p-5', 'hidden' => $pending && ! $needsItem])>
+        <label for="claim-code" class="mb-3 block font-display text-lg font-bold text-heading">
+            {{ $needsItem ? "Step 2 of 2: Scan the {$pending['prize_name']}" : "Step 1: Scan the customer's QR code" }}
+        </label>
+        @if ($needsItem && $pending['staff_redemption_reminder'])
+            <p class="mb-3 flex items-start gap-2 rounded-xl border-2 border-warn-line bg-warn-soft p-3 text-base font-bold text-warn"><i data-lucide="triangle-alert" class="mt-1 h-4 w-4 shrink-0"></i> {{ $pending['staff_redemption_reminder'] }}</p>
+        @endif
+        {{-- Hardware scanners act as a keyboard: with this field focused, a scan
+             types the code + Enter and submits the form. --}}
+        <form wire:submit="scan" class="flex flex-col gap-3 sm:flex-row">
+            <input
+                type="text"
+                id="claim-code"
+                wire:model="codeInput"
+                autofocus
+                autocomplete="off"
+                placeholder="{{ $needsItem ? 'Scan or type the barcode on the item' : 'Scan or type the code' }}"
+                class="field flex-1 !py-4 text-xl font-bold uppercase tracking-wider placeholder:text-base placeholder:font-semibold placeholder:normal-case placeholder:tracking-normal"
+            >
+            <button type="submit" class="btn-primary whitespace-nowrap">{{ $needsItem ? 'Hand over' : 'Look up' }}</button>
+        </form>
+
+        <div class="mt-4 border-t-2 border-line pt-4" wire:ignore>
+            <button type="button" id="claim-scanner-toggle" class="btn-ghost text-sm">Scan with camera</button>
+            <div id="claim-scanner-frame" class="mt-3 hidden max-w-sm overflow-hidden rounded-xl border-2 border-gold-500">
+                <div id="claim-scanner-region" class="origin-top-left"></div>
             </div>
         </div>
-    @else
+    </div>
+
+    @if ($pending)
         <div class="card max-w-3xl" wire:key="pending-{{ $pending['voucher_id'] }}"
              x-data="{
                 expiresAt: new Date(@js($pending['expires_at'])).getTime(),
@@ -65,7 +86,7 @@
                     <div class="mt-1 font-mono text-lg font-bold tracking-wider text-info">{{ $pending['code'] }}</div>
                 </div>
                 @if ($pending['status'] === 'redeemed')
-                    <span class="pill bg-success-soft text-success ring-1 ring-success-line">Already redeemed</span>
+                    <span class="pill bg-danger-soft text-danger ring-1 ring-danger-line">Already claimed</span>
                 @elseif ($pending['status'] === 'expired')
                     <span class="pill bg-danger-soft text-danger ring-1 ring-danger-line">Expired</span>
                 @else
@@ -94,16 +115,13 @@
                 @endif
             </div>
 
-            @unless ($pending['redeemable'])
-                <p class="mt-3 text-sm text-muted">This voucher can no longer be redeemed.</p>
-            @endunless
 
             <div class="mt-5 flex justify-end gap-2">
-                <button type="button" wire:click="cancel" class="btn-ghost">Cancel</button>
-                @if ($pending['redeemable'])
+                <button type="button" wire:click="cancel" class="btn-ghost">{{ $pending['redeemable'] ? 'Cancel' : 'Scan next customer' }}</button>
+                @if ($pending['redeemable'] && ! $needsItem)
                     <button type="button" wire:click="confirmRedeem"
                             data-swal-confirm-title="Redeem voucher?"
-                            data-swal-confirm="Redeem this voucher now? This cannot be undone."
+                            data-swal-confirm="Redeem this voucher now? This can't be undone."
                             data-swal-confirm-button="Redeem"
                             data-swal-confirm-tone="primary"
                             class="btn-primary">
@@ -114,5 +132,5 @@
         </div>
     @endif
 
-    @vite(['resources/js/admin/redeem-scanner.js'])
+    @vite(['resources/js/admin/claim-scanner.js'])
 </div>

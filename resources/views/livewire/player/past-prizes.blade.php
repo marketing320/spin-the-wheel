@@ -13,7 +13,7 @@
 
     @if ($ready->isNotEmpty())
         <section class="mb-8 space-y-5" aria-labelledby="ready-heading">
-            <h2 id="ready-heading" class="text-lg font-bold text-heading">Ready to redeem ({{ $ready->count() }})</h2>
+            <h2 id="ready-heading" class="text-lg font-bold text-heading">Ready to claim ({{ $ready->count() }})</h2>
             @foreach ($ready as $result)
                 <div class="card" wire:key="ready-{{ $result->id }}">
                     <x-prize-row :result="$result" />

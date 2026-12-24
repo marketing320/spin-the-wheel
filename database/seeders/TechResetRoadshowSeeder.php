@@ -85,9 +85,8 @@ class TechResetRoadshowSeeder extends Seeder
                 'redemption_message' => $isVoucher
                     ? 'Show this QR code and your invoice to our roadshow staff.'
                     : 'Show this screen and your invoice to our roadshow staff to collect your prize.',
-                'staff_redemption_reminder' => $isVoucher
-                    ? "Check the customer's invoice is RM300 or above. {$terms}"
-                    : null,
+                'staff_redemption_reminder' => "Check the customer's invoice is RM300 or above."
+                    .($isVoucher ? " {$terms}" : ''),
                 'is_active' => true,
                 'sort_order' => $i,
             ]);

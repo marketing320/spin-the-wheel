@@ -1,11 +1,11 @@
 <div>
-    <x-admin.page-header title="Vouchers" subtitle="Issued voucher codes, redemption history, and expired-stock rotation.">
-        <input type="search" wire:model.live.debounce.400ms="search" aria-label="Search vouchers" placeholder="Search code, prize or customer…" class="field !py-2 text-sm sm:w-64">
+    <x-admin.page-header title="Prize Codes" subtitle="Every winner's code, who claimed it and when, and expired prizes to put back on the wheel.">
+        <input type="search" wire:model.live.debounce.400ms="search" aria-label="Search prize codes" placeholder="Search code, prize or customer…" class="field !py-2 text-sm sm:w-64">
         @if ($isAdmin)
             @if ($counts['expired'] > 0)
                 <button wire:click="rotateAllExpired"
-                        data-swal-confirm-title="Rotate expired vouchers?"
-                        data-swal-confirm="Rotate all {{ $counts['expired'] }} expired voucher(s) back onto the wheel? Their prize stock and odds will be restored."
+                        data-swal-confirm-title="Rotate expired prizes?"
+                        data-swal-confirm="Rotate all {{ $counts['expired'] }} expired prize(s) back onto the wheel? Their prize stock and odds will be restored."
                         data-swal-confirm-button="Rotate all"
                         data-swal-confirm-tone="primary"
                         class="btn-ghost !py-2 text-sm">
@@ -23,7 +23,7 @@
         $tabs = [
             'all' => 'All',
             'pending' => 'Active',
-            'redeemed' => 'Redeemed',
+            'redeemed' => 'Claimed',
             'expired' => 'Expired',
             'rotated' => 'Rotated',
         ];
@@ -51,7 +51,7 @@
                         <th class="px-4 py-3">Customer</th>
                         <th class="px-4 py-3">Status</th>
                         <th class="px-4 py-3">Expires</th>
-                        <th class="px-4 py-3">Redeemed</th>
+                        <th class="px-4 py-3">Claimed</th>
                         @if ($isAdmin)<th class="px-4 py-3 text-right">Actions</th>@endif
                     </tr>
                 </thead>
@@ -66,7 +66,7 @@
                             <td class="px-4 py-3 font-mono text-base font-bold tracking-wider whitespace-nowrap text-heading">{{ $v->code }}</td>
                             <td class="px-4 py-3">
                                 <div class="font-semibold text-heading">{{ $v->prize?->name ?? '—' }}</div>
-                                <div class="text-xs text-muted">{{ ucfirst($v->prize?->rarity ?? '') }}</div>
+                                <div class="text-xs text-muted">{{ ucfirst($v->prize?->rarity ?? '') }} · {{ $v->prize?->isVoucher() ? 'Voucher' : 'Physical item' }}</div>
                             </td>
                             <td class="px-4 py-3">
                                 <div class="text-body">{{ $email ?: '—' }}</div>
@@ -75,7 +75,7 @@
                             <td class="px-4 py-3">
                                 @switch($status)
                                     @case('redeemed')
-                                        <span class="pill bg-success-soft text-success ring-1 ring-success-line">Redeemed</span>
+                                        <span class="pill bg-success-soft text-success ring-1 ring-success-line">Claimed</span>
                                         @break
                                     @case('rotated')
                                         <span class="pill bg-info-soft text-info ring-1 ring-info-line">Rotated</span>
@@ -101,8 +101,8 @@
                                     <div class="flex items-center justify-end gap-2">
                                         @if ($status === 'expired')
                                             <button wire:click="rotate({{ $v->id }})"
-                                                    data-swal-confirm-title="Rotate voucher?"
-                                                    data-swal-confirm="Rotate voucher {{ $v->code }} back onto the wheel? Its prize stock and odds will be restored."
+                                                    data-swal-confirm-title="Rotate prize?"
+                                                    data-swal-confirm="Rotate {{ $v->code }} back onto the wheel? Its prize stock and odds will be restored."
                                                     data-swal-confirm-button="Rotate"
                                                     data-swal-confirm-tone="primary"
                                                     class="row-action text-info hover:text-info">
@@ -116,7 +116,7 @@
                             @endif
                         </tr>
                     @empty
-                        <tr><td colspan="{{ $isAdmin ? 7 : 6 }}" class="px-4 py-10 text-center text-muted">No vouchers found.</td></tr>
+                        <tr><td colspan="{{ $isAdmin ? 7 : 6 }}" class="px-4 py-10 text-center text-muted">No prize codes found.</td></tr>
                     @endforelse
                 </tbody>
             </table>

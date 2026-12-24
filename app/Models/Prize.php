@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ItemCode;
 use App\Support\PrizeArt;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -29,6 +30,7 @@ class Prize extends Model
         'image_path',
         'rarity',
         'type',
+        'item_barcode',
         'voucher_expiry_hours',
         'color',
         'win_percentage',
@@ -127,5 +129,36 @@ class Prize extends Model
     public function isVoucher(): bool
     {
         return $this->type === self::TYPE_VOUCHER;
+    }
+
+    /** Whether a limited number of this prize exists. */
+    public function tracksStock(): bool
+    {
+        return $this->inventory_enabled && $this->inventory_quantity !== null;
+    }
+
+    /**
+     * What staff scan on the item itself: the barcode on its packaging, or one
+     * the app gives it to print as a label.
+     */
+    public function itemCode(): string
+    {
+        return $this->item_barcode ?: ItemCode::PREFIX.str_pad((string) $this->id, 5, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Put units back on the wheel, with the odds the prize had before it sold
+     * out. Call on a row locked for update. Unlimited prizes have no count.
+     */
+    public function restock(int $units): void
+    {
+        if (! $this->tracksStock()) {
+            return;
+        }
+
+        $this->inventory_quantity += $units;
+        $this->win_percentage = $this->base_win_percentage ?? $this->win_percentage;
+        $this->weight = $this->base_weight ?? $this->weight;
+        $this->save();
     }
 }

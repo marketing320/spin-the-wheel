@@ -15,6 +15,7 @@ use App\Models\SpinSession;
 use App\Models\Voucher;
 use App\Support\Settings;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -191,8 +192,7 @@ class SpinService
                     ]
                 );
 
-                // Auto-generates a voucher (code + expiry) when the prize is
-                // voucher-typed; a no-op otherwise. Idempotent.
+                // The winner's one-time code and its expiry. Idempotent.
                 $voucher = $this->vouchers->generateForResult($result);
 
                 // Snapshot the full outcome (including the voucher, once it
@@ -204,8 +204,7 @@ class SpinService
         });
 
         $session->refresh();
-        $voucher = $session->result?->voucher;
-        broadcast(new SpinCompleted($this->buildCompletedPayload($session->fresh(['prize']), $voucher)));
+        broadcast(new SpinCompleted($this->publicCompletedPayload($session->fresh(['prize']))));
 
         return $session;
     }
@@ -285,6 +284,19 @@ class SpinService
             'completed_at_server' => optional($session->completed_at ?? now())->toIso8601String(),
             'server_time' => now()->toIso8601String(),
         ];
+    }
+
+    /**
+     * The completed payload for the public channel. The code is what claims the
+     * prize, so only the winner's own request may return it.
+     *
+     * @return array<string, mixed>
+     */
+    protected function publicCompletedPayload(SpinSession $session): array
+    {
+        return Arr::except($this->buildCompletedPayload($session), [
+            'voucher_code', 'voucher_expires_at', 'voucher_qr_url', 'voucher_barcode_url',
+        ]);
     }
 
     /**

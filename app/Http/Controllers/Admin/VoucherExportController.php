@@ -16,7 +16,7 @@ class VoucherExportController extends Controller
     public function export(Request $request): StreamedResponse
     {
         $query = Voucher::query()
-            ->with(['prize:id,name,rarity', 'player:id,email,display_name', 'campaign:id,name', 'redeemedByUser:id,name'])
+            ->with(['prize:id,name,rarity,type', 'player:id,email,display_name', 'campaign:id,name', 'redeemedByUser:id,name'])
             ->when($request->filled('search'), function ($q) use ($request) {
                 $term = $request->string('search');
                 $q->where(function ($w) use ($term) {
@@ -44,7 +44,7 @@ class VoucherExportController extends Controller
 
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Code', 'Campaign', 'Prize', 'Rarity', 'Email', 'Display name', 'Status', 'Expires at', 'Redeemed at', 'Redeemed by', 'Rotated at']);
+            fputcsv($out, ['Code', 'Campaign', 'Prize', 'Rarity', 'Email', 'Display name', 'Status', 'Expires at', 'Redeemed at', 'Redeemed by', 'Rotated at', 'Prize type']);
 
             $query->chunk(500, function ($vouchers) use ($out) {
                 foreach ($vouchers as $v) {
@@ -60,6 +60,7 @@ class VoucherExportController extends Controller
                         $v->redeemed_at?->toDateTimeString(),
                         $v->redeemedByUser?->name,
                         $v->rotated_at?->toDateTimeString(),
+                        $v->prize?->type,
                     ]);
                 }
             });

@@ -6,8 +6,13 @@ use App\Models\Campaign;
 use App\Models\Prize;
 use App\Models\Voucher;
 use App\Services\PrizeSelectionService;
+use App\Services\StockService;
+use App\Support\ItemCode;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -39,6 +44,9 @@ class Prizes extends Component
 
     public string $type = 'physical';
 
+    /** Barcode on a physical item's packaging; blank uses the app's own label. */
+    public ?string $item_barcode = null;
+
     public $voucher_expiry_hours = null;
 
     /** Off: the slice takes the wheel's automatic navy/red. */
@@ -53,6 +61,10 @@ class Prizes extends Component
     public bool $inventory_enabled = false;
 
     public $inventory_quantity = null;
+
+    /** Stock when the form opened; spins may move it before the admin saves. */
+    #[Locked]
+    public ?int $loadedQuantity = null;
 
     public string $confetti_level = 'light';
 
@@ -91,6 +103,7 @@ class Prizes extends Component
             'description' => 'nullable|string',
             'rarity' => ['required', Rule::in(Prize::RARITIES)],
             'type' => ['required', Rule::in(Prize::TYPES)],
+            'item_barcode' => ['nullable', 'string', 'max:64', $this->barcodeIsFree(...)],
             'voucher_expiry_hours' => 'nullable|integer|min:1|max:8760',
             'custom_color' => 'boolean',
             'color' => ['exclude_unless:custom_color,true', 'required', 'regex:/^#[0-9a-f]{6}$/i'],
@@ -108,12 +121,32 @@ class Prizes extends Component
         ];
     }
 
+    /** Two prizes sharing a barcode would let staff hand over the wrong one. */
+    protected function barcodeIsFree(string $attribute, mixed $value, \Closure $fail): void
+    {
+        $code = ItemCode::normalize($value);
+
+        if ($this->type !== Prize::TYPE_PHYSICAL || $code === '') {
+            return;
+        }
+
+        if (str_starts_with($code, ItemCode::PREFIX)) {
+            $fail('Leave this blank to use the label printed by the app.');
+        } elseif ($other = Prize::query()
+            ->where('campaign_id', Campaign::current()?->id)
+            ->where('item_barcode', $code)
+            ->whereKeyNot($this->editingId ?? 0)
+            ->first()) {
+            $fail("{$other->name} already uses this barcode.");
+        }
+    }
+
     public function create(): void
     {
         $this->reset([
             'editingId', 'name', 'description', 'win_percentage', 'weight',
             'inventory_quantity', 'redemption_message', 'staff_redemption_reminder', 'image', 'existingImagePath',
-            'voucher_expiry_hours',
+            'voucher_expiry_hours', 'item_barcode', 'loadedQuantity',
         ]);
         $this->rarity = 'common';
         $this->type = 'physical';
@@ -136,13 +169,14 @@ class Prizes extends Component
         $this->description = $p->description;
         $this->rarity = $p->rarity;
         $this->type = $p->type;
+        $this->item_barcode = $p->item_barcode;
         $this->voucher_expiry_hours = $p->voucher_expiry_hours;
         $this->custom_color = filled($p->color);
         $this->color = $p->color ?: self::DEFAULT_COLOR;
         $this->win_percentage = $p->win_percentage;
         $this->weight = $p->weight;
         $this->inventory_enabled = $p->inventory_enabled;
-        $this->inventory_quantity = $p->inventory_quantity;
+        $this->inventory_quantity = $this->loadedQuantity = $p->inventory_quantity;
         $this->confetti_level = $p->confetti_level;
         $this->redemption_message = $p->redemption_message;
         $this->staff_redemption_reminder = $p->staff_redemption_reminder;
@@ -155,7 +189,7 @@ class Prizes extends Component
         $this->showModal = true;
     }
 
-    public function save(): void
+    public function save(StockService $stock): void
     {
         $campaign = Campaign::current();
         if (! $campaign) {
@@ -182,9 +216,9 @@ class Prizes extends Component
             ? trim($data['staff_redemption_reminder'])
             : null;
 
-        if ($data['type'] !== Prize::TYPE_VOUCHER) {
-            $data['staff_redemption_reminder'] = null;
-        }
+        $data['item_barcode'] = $data['type'] === Prize::TYPE_PHYSICAL
+            ? (ItemCode::normalize($data['item_barcode']) ?: null)
+            : null;
 
         $data['color'] ??= null; // automatic navy/red
 
@@ -197,12 +231,40 @@ class Prizes extends Component
 
         $data['campaign_id'] = $campaign->id;
 
-        $prize = Prize::updateOrCreate(['id' => $this->editingId], $data);
+        $prize = DB::transaction(function () use ($data, $stock) {
+            $existing = $this->editingId ? Prize::whereKey($this->editingId)->lockForUpdate()->first() : null;
+            $before = $existing?->inventory_quantity;
+            $typed = $data['inventory_quantity'] === null ? null : (int) $data['inventory_quantity'];
+
+            // A spin, delivery or rotation moved the stock while the form was
+            // open. Keep that, unless the admin typed a new count too.
+            if ($existing && $before !== $this->loadedQuantity) {
+                if ($typed !== $this->loadedQuantity) {
+                    $this->loadedQuantity = $before;
+                    $this->addError('inventory_quantity', "Stock changed to {$before} while you were editing. Check your number, then save again.");
+
+                    return null;
+                }
+                $data['inventory_quantity'] = $typed = $before;
+            }
+
+            $prize = Prize::updateOrCreate(['id' => $this->editingId], $data);
+
+            if ($prize->tracksStock()) {
+                $stock->adjusted($prize, $typed - (int) $before, Auth::guard('web')->user(), $existing ? null : 'Starting stock');
+            }
+
+            return $prize;
+        });
+
+        if (! $prize) {
+            return;
+        }
 
         // Vouchers issued before this feature have no snapshot yet. Give
         // those still-pending legacy vouchers the first configured reminder,
         // while preserving non-null snapshots on vouchers issued with terms.
-        if ($prize->isVoucher() && filled($prize->staff_redemption_reminder)) {
+        if (filled($prize->staff_redemption_reminder)) {
             Voucher::query()
                 ->where('prize_id', $prize->id)
                 ->where('status', Voucher::STATUS_PENDING)
@@ -303,6 +365,7 @@ class Prizes extends Component
 
         $clone = $original->replicate();
         $clone->is_active = false;
+        $clone->item_barcode = null;
         $clone->save();
 
         $this->dispatch('admin-toast', message: 'Prize duplicated — review and activate it when ready.');

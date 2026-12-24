@@ -33,21 +33,7 @@ class VoucherRotationService
 
             $prize = Prize::whereKey($locked->prize_id)->lockForUpdate()->first();
 
-            // Only tracked inventory needs restoring; an untracked prize is
-            // always available, so there is nothing to return to the pool.
-            if ($prize && $prize->inventory_enabled && $prize->inventory_quantity !== null) {
-                $prize->inventory_quantity += 1;
-
-                if ($prize->base_win_percentage !== null) {
-                    $prize->win_percentage = $prize->base_win_percentage;
-                }
-
-                if ($prize->base_weight !== null) {
-                    $prize->weight = $prize->base_weight;
-                }
-
-                $prize->save();
-            }
+            $prize?->restock(1);
 
             $locked->forceFill([
                 'status' => Voucher::STATUS_EXPIRED,

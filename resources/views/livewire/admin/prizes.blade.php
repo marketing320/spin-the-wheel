@@ -203,7 +203,7 @@
                         <option value="physical">Physical</option>
                         <option value="voucher">Voucher</option>
                     </select>
-                    <p class="mt-1 text-xs text-muted">Voucher prizes auto-generate a redeemable QR/barcode code on win.</p>
+                    <p class="mt-1 text-xs text-muted">Every winner gets a one-time QR code. For physical prizes, staff also scan the item.</p>
                     @error('type') <p role="alert" class="field-error">{{ $message }}</p> @enderror
                 </div>
                 @if ($type === 'voucher')
@@ -213,13 +213,21 @@
                         <p class="mt-1 text-xs text-muted">Leave blank to use the global default (Settings → Redemption).</p>
                         @error('voucher_expiry_hours') <p role="alert" class="field-error">{{ $message }}</p> @enderror
                     </div>
-                    <div class="sm:col-span-2">
-                        <label class="label" for="prizes-staff-redemption-reminder">Staff redemption reminder <span class="text-muted">(optional)</span></label>
-                        <textarea id="prizes-staff-redemption-reminder" wire:model="staff_redemption_reminder" rows="3" maxlength="1000" class="field" placeholder="e.g. Minimum spend RM50. Not valid with other promotions."></textarea>
-                        <p class="mt-1 text-xs text-muted">Shown as a warning to Sales / Staff and Admin users when they look up this voucher.</p>
-                        @error('staff_redemption_reminder') <p role="alert" class="field-error">{{ $message }}</p> @enderror
+                @else
+                    <div>
+                        <label class="label" for="prizes-item-barcode">Item barcode <span class="text-muted">(optional)</span></label>
+                        {{-- Scanners press Enter after a code; that must not save the form. --}}
+                        <input id="prizes-item-barcode" type="text" wire:model="item_barcode" maxlength="64" autocomplete="off" x-data @keydown.enter.prevent class="field" placeholder="Scan the packaging">
+                        <p class="mt-1 text-xs text-muted">Leave blank to print a label from the Stock page.</p>
+                        @error('item_barcode') <p role="alert" class="field-error">{{ $message }}</p> @enderror
                     </div>
                 @endif
+                <div class="col-span-2">
+                        <label class="label" for="prizes-staff-redemption-reminder">Staff redemption reminder <span class="text-muted">(optional)</span></label>
+                        <textarea id="prizes-staff-redemption-reminder" wire:model="staff_redemption_reminder" rows="3" maxlength="1000" class="field" placeholder="e.g. Minimum spend RM50. Not valid with other promotions."></textarea>
+                        <p class="mt-1 text-xs text-muted">Shown as a warning to Sales / Staff and Admin users when they scan this prize's code.</p>
+                        @error('staff_redemption_reminder') <p role="alert" class="field-error">{{ $message }}</p> @enderror
+                </div>
             </div>
 
             <div class="grid grid-cols-2 gap-4">

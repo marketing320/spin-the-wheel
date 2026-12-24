@@ -6,30 +6,35 @@ use App\Exceptions\VoucherException;
 use App\Models\Campaign;
 use App\Models\FormField;
 use App\Models\Player;
+use App\Models\Prize;
 use App\Models\SpinResult;
 use App\Models\User;
 use App\Models\Voucher;
+use App\Support\ItemCode;
 use App\Support\PrivacyMask;
 use App\Support\Settings;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Generates and redeems vouchers for voucher-type prizes. Redemption always
- * happens on the staff side (App\Livewire\Admin\RedeemVoucher) after the
- * player has already won and been shown their code/QR/barcode.
+ * Generates and redeems the one-time code behind every win. Voucher prizes are
+ * redeemed by the code alone; physical prizes also need the item scanned.
+ * Redemption always happens on the staff side
+ * (App\Livewire\Admin\RedeemVoucher) after the player has been shown their
+ * code/QR/barcode.
  */
 class VoucherService
 {
+    public function __construct(protected StockService $stock) {}
+
     /**
-     * Create the voucher for a completed spin result, if (and only if) its
-     * prize is voucher-typed. Idempotent — safe to call more than once for
-     * the same result.
+     * Create the code for a completed spin result. Idempotent — safe to call
+     * more than once for the same result.
      */
     public function generateForResult(SpinResult $result): ?Voucher
     {
         $prize = $result->prize;
 
-        if (! $prize || ! $prize->isVoucher()) {
+        if (! $prize) {
             return null;
         }
 
@@ -49,7 +54,8 @@ class VoucherService
             'code' => $this->generateUniqueCode(),
             'staff_redemption_reminder' => $prize->staff_redemption_reminder,
             'status' => Voucher::STATUS_PENDING,
-            'expires_at' => $campaign?->vouchersExpireAtEnd()
+            // Physical prizes can be collected until the event is over.
+            'expires_at' => $campaign?->ends_at && (! $prize->isVoucher() || $campaign->vouchersExpireAtEnd())
                 ? $campaign->ends_at
                 : now()->addHours(max(1, $hours)),
         ]);
@@ -59,7 +65,7 @@ class VoucherService
     {
         $code = mb_strtoupper(trim($code));
 
-        return Voucher::with(['prize', 'player', 'campaign'])
+        return Voucher::with(['prize', 'player', 'campaign', 'redeemedByUser'])
             ->where('code', $code)
             ->first();
     }
@@ -68,15 +74,24 @@ class VoucherService
      * Redeem a voucher on behalf of a staff member. Locks the row so two
      * cashiers can't redeem the same code at once.
      *
+     * @param  string|null  $itemCode  barcode scanned on a physical item
+     *
      * @throws VoucherException when the voucher is not currently redeemable.
      */
-    public function redeem(Voucher $voucher, User $staff): Voucher
+    public function redeem(Voucher $voucher, User $staff, ?string $itemCode = null): Voucher
     {
-        return DB::transaction(function () use ($voucher, $staff) {
+        return DB::transaction(function () use ($voucher, $staff, $itemCode) {
             $locked = Voucher::whereKey($voucher->id)->lockForUpdate()->first();
 
             if (! $locked || ! $locked->isRedeemable()) {
                 $this->throwForUnredeemable($locked ?? $voucher);
+            }
+
+            $prize = $locked->prize;
+
+            if (! $prize->isVoucher()) {
+                $this->checkItem($prize, $itemCode);
+                $this->stock->handOut($locked, $prize, $staff);
             }
 
             $locked->forceFill([
@@ -87,6 +102,34 @@ class VoucherService
 
             return $locked;
         });
+    }
+
+    /**
+     * @throws VoucherException unless the scanned barcode is this prize's own.
+     */
+    protected function checkItem(Prize $prize, ?string $itemCode): void
+    {
+        $scanned = ItemCode::normalize($itemCode);
+
+        if ($scanned === '') {
+            throw VoucherException::itemScanRequired();
+        }
+
+        if ($scanned !== $prize->itemCode()) {
+            throw VoucherException::wrongItem($prize->name, $this->findItem($scanned, $prize->campaign_id)?->name);
+        }
+    }
+
+    /** The physical prize a barcode belongs to, so staff get a useful message. */
+    public function findItem(string $code, ?int $campaignId): ?Prize
+    {
+        $code = ItemCode::normalize($code);
+
+        return Prize::query()
+            ->where('campaign_id', $campaignId)
+            ->where('type', Prize::TYPE_PHYSICAL)
+            ->get()
+            ->first(fn (Prize $prize) => $prize->itemCode() === $code);
     }
 
     /**

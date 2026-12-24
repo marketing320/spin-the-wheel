@@ -7,8 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * A unique, expiring redemption code auto-generated when a player wins a
- * voucher-type prize. Rendered to the player as a QR code + barcode (both
+ * A unique, expiring, one-time code generated for every win, whether the prize
+ * is a voucher or a physical item. Rendered to the player as a QR code + barcode (both
  * encoding `code`) and redeemed by staff via App\Services\VoucherService.
  */
 class Voucher extends Model
