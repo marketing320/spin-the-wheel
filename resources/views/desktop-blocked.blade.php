@@ -8,6 +8,7 @@
     @vite('resources/css/app.css')
 </head>
 <body class="grid min-h-screen player-surface place-items-center p-6 antialiased">
+    <x-fireworks />
     <main class="card w-full max-w-lg text-center">
         <div class="mx-auto grid h-20 w-20 place-items-center rounded-2xl border-2 border-gold-300 bg-cherry-500 lift">
             <i data-lucide="smartphone" class="h-10 w-10 text-white"></i>

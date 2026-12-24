@@ -1,4 +1,4 @@
-@props(['title' => null, 'jsEntry' => null])
+@props(['title' => null, 'jsEntry' => null, 'liveFireworks' => false])
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark scroll-smooth">
 <head>
@@ -20,6 +20,7 @@
     <style>[x-cloak]{display:none!important}</style>
 </head>
 <body class="player-surface antialiased" x-data="{ mobileNavOpen: false }">
+    <x-fireworks :live="$liveFireworks" />
     <div class="relative flex min-h-screen flex-col overflow-x-clip">
         <header class="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-4 sm:px-5 sm:py-5">
             <a href="{{ route('home') }}" class="group flex origin-left items-center transition-transform duration-150 ease-[cubic-bezier(.34,1.56,.64,1)] active:translate-x-0.5 active:translate-y-0.5 active:scale-[0.98]">

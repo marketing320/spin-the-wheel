@@ -83,6 +83,18 @@ class PosterDesignTest extends TestCase
         $this->get('/prize-art/voucher/12345')->assertNotFound();
     }
 
+    public function test_only_the_home_page_and_event_screens_animate(): void
+    {
+        Prize::factory()->for(Campaign::factory()->create())->create();
+
+        $home = $this->withHeader('User-Agent', 'iPhone Mobile')->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('fireworks fireworks-live', $home);
+        $this->assertStringContainsString('wheel-face animate-wheel-idle', $home);
+
+        $this->get('/live-view')->assertSee('fireworks fireworks-live', false);
+        $this->get('/register')->assertSee('class="fireworks"', false)->assertDontSee('fireworks-live', false);
+    }
+
     public function test_the_migration_clears_only_the_roadshow_colours(): void
     {
         $roadshow = Prize::factory()->for(Campaign::factory()->create(['slug' => 'tech-reset-roadshow-2026']))->create(['color' => '#24b26b']);

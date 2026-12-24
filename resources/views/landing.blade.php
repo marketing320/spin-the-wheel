@@ -1,4 +1,4 @@
-<x-layouts.app :title="$appName" :jsEntry="['resources/js/app.js', 'resources/js/landing.js']">
+<x-layouts.app live-fireworks :title="$appName" :jsEntry="['resources/js/app.js', 'resources/js/landing.js']">
     @push('head')
         <link rel="icon" href="{{ asset('favicon.ico') }}">
 
@@ -34,7 +34,7 @@
                 @endif
 
                 @if ($prizes->isNotEmpty())
-                    <x-wheel :preview="$segments" class="mx-auto mt-10 w-[min(84vw,46vh,30rem)] min-w-64" />
+                    <x-wheel :preview="$segments" turning class="mx-auto mt-10 w-[min(84vw,46vh,30rem)] min-w-64" />
                 @endif
 
                 <div class="relative mx-auto mt-16 flex max-w-xs flex-col gap-4 sm:max-w-none sm:flex-row sm:justify-center">

@@ -23,6 +23,7 @@
     @vite(array_merge(['resources/css/app.css'], (array) $jsEntry))
 </head>
 <body class="live-surface h-screen overflow-hidden antialiased">
+    <x-fireworks live />
     {{ $slot }}
     <x-lucide-scripts />
     <script>

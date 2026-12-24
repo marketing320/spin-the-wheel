@@ -113,6 +113,49 @@
         background: var(--color-night-900) var(--stage) center / cover no-repeat;
     }
 
+    /* Sits on the backdrop, under all content (components/fireworks.blade.php). */
+    .fireworks {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    .fireworks span {
+        position: absolute;
+        top: var(--y);
+        left: var(--x);
+        width: var(--size);
+        aspect-ratio: 1;
+        margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+        background: url('../images/firework-gold.svg') center / contain no-repeat;
+        opacity: .6;
+    }
+
+    .fireworks span:nth-child(even) { background-image: url('../images/firework-blue.svg'); }
+    .fireworks span:nth-child(1) { --x: 90%; --y: 25%; --size: 34vmin; --delay: 0s; }
+    .fireworks span:nth-child(2) { --x: 9%; --y: 50%; --size: 20vmin; --delay: 3.1s; }
+    .fireworks span:nth-child(3) { --x: 10%; --y: 34%; --size: 28vmin; --delay: 5.4s; }
+    .fireworks span:nth-child(4) { --x: 92%; --y: 45%; --size: 20vmin; --delay: 7.6s; }
+    .fireworks span:nth-child(5) { display: none; --x: 80%; --y: 48%; --size: 22vmin; --delay: 8.8s; }
+
+    /* Only transform and opacity change, so the GPU does the work. Every burst
+       shares one 10 s loop; the delays keep them taking turns. */
+    .fireworks-live span {
+        opacity: 0;
+        will-change: transform, opacity;
+        animation: firework-burst 10s cubic-bezier(.12, .7, .3, 1) var(--delay) infinite;
+    }
+
+    @media (orientation: landscape) {
+        .fireworks span:nth-child(1) { --x: 95%; --y: 29%; --size: 34vmin; }
+        .fireworks span:nth-child(2) { --x: 51%; --y: 12%; --size: 24vmin; }
+        .fireworks span:nth-child(3) { --x: 5%; --y: 16%; --size: 28vmin; }
+        .fireworks span:nth-child(4) { --x: 50%; --y: 52%; --size: 20vmin; }
+        .fireworks span:nth-child(5) { display: block; }
+    }
+
     :where(a, button, input, select, textarea, [tabindex]):focus-visible {
         outline: 3px solid var(--color-gold-300);
         outline-offset: 3px;
@@ -457,12 +500,20 @@
     to { transform: rotate(360deg); }
 }
 
+/* Open fast, hang, then droop and fade; dark for the rest of the loop. */
+@keyframes firework-burst {
+    0% { transform: scale(.08); opacity: 0; }
+    3% { opacity: 1; }
+    16% { transform: scale(1); opacity: .95; }
+    32%, 100% { transform: translateY(4%) scale(1.07); opacity: 0; }
+}
+
 @keyframes wheel-idle {
     to { transform: rotate(360deg); }
 }
 
 .animate-wheel-idle {
-    animation: wheel-idle 48s linear infinite;
+    animation: wheel-idle 30s linear infinite;
 }
 
 @keyframes float-slow {
@@ -634,12 +685,17 @@
    server time, so spins stay in sync; only decorative motion stops. */
 @media (prefers-reduced-motion: reduce) {
     .win-burst::before,
+    .fireworks-live span,
     .animate-wheel-idle,
     .animate-pulse-glow,
     .animate-float-slow,
     .animate-cta-pop-in,
     .animate-ping {
         animation: none;
+    }
+
+    .fireworks-live span {
+        opacity: .6;
     }
 }
 

@@ -10,6 +10,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="player-surface antialiased">
+    <x-fireworks />
     <div class="flex min-h-screen items-center justify-center px-5">
         {{ $slot }}
     </div>
